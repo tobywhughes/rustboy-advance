@@ -1,0 +1,30 @@
+[package]
+name = "rustboy-advance"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "A Game Boy Advance emulator written in Rust"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "warn"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"
+nursery = "warn"
+unwrap_used = "warn"
+expect_used = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
