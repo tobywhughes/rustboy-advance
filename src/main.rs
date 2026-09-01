@@ -1,6 +1,10 @@
 use serde::Deserialize;
 use std::fs;
 
+use crate::cartridge::CartridgeHeader;
+
+mod cartridge;
+
 #[derive(Deserialize)]
 struct Config {
     rom: RomConfig,
@@ -35,10 +39,9 @@ fn main() {
         .expect("Failed to read ROM at provided path")
         .into_boxed_slice();
 
-    println!(
-        "FIRST BYTE TEST: 0x{:08X}",
-        u32::from_le_bytes(raw_rom_data[0..4].try_into().unwrap())
-    );
+    let cartridge_header: &CartridgeHeader = bytemuck::from_bytes(&raw_rom_data[0..192]);
+
+    println!("{}", cartridge_header);
 
     rustboy_advance::run();
 }

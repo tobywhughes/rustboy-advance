@@ -9,6 +9,7 @@ license = "MIT OR Apache-2.0"
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 toml = "1.1.4+spec-1.1.0"
+bytemuck = { version = "1.25.2", features = ["derive", "min_const_generics"] }
 
 [lints.rust]
 unsafe_code = "warn"
