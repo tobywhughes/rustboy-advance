@@ -1,10 +1,12 @@
+// Good Doc: https://problemkaputt.de/gbatek.htm#gbacartridgeheader
+
 use bytemuck::{Pod, Zeroable};
 use std::fmt;
 
 #[derive(Pod, Zeroable, Copy, Clone)]
 #[repr(C)]
 pub struct CartridgeHeader {
-    entry_opcode: [u8; 4],
+    pub entry_opcode: [u8; 4],
     logo: [u8; 156],
     title: [u8; 12],
     game_code: u32,

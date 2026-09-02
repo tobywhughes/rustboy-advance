@@ -2,8 +2,14 @@ use serde::Deserialize;
 use std::fs;
 
 use crate::cartridge::CartridgeHeader;
+use crate::opcode::Opcode;
 
+mod address;
+mod bitwise;
 mod cartridge;
+mod condition;
+mod instruction;
+mod opcode;
 
 #[derive(Deserialize)]
 struct Config {
@@ -41,7 +47,11 @@ fn main() {
 
     let cartridge_header: &CartridgeHeader = bytemuck::from_bytes(&raw_rom_data[0..192]);
 
-    println!("{}", cartridge_header);
+    println!("{}\n", cartridge_header);
+
+    let entry_opcode = Opcode::from_le_bytes(cartridge_header.entry_opcode);
+
+    println!("{:#?}", entry_opcode);
 
     rustboy_advance::run();
 }
