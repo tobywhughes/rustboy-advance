@@ -1,5 +1,3 @@
-// Good Doc: https://problemkaputt.de/gbatek.htm#gbacartridgeheader
-
 use bytemuck::{Pod, Zeroable};
 use std::fmt;
 

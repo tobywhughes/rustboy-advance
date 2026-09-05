@@ -1,11 +1,11 @@
 use serde::Deserialize;
 use std::fs;
 
-use crate::cartridge::CartridgeHeader;
-use crate::opcode::Opcode;
+use crate::{bus::Bus, opcode::Opcode};
 
 mod address;
 mod bitwise;
+mod bus;
 mod cartridge;
 mod condition;
 mod instruction;
@@ -41,15 +41,9 @@ fn main() {
 
     println!("ROM PATH: {}", config.rom.path);
 
-    let raw_rom_data: Box<[u8]> = fs::read(config.rom.path)
-        .expect("Failed to read ROM at provided path")
-        .into_boxed_slice();
+    let bus: Bus = Bus::initialize(config.rom.path);
 
-    let cartridge_header: &CartridgeHeader = bytemuck::from_bytes(&raw_rom_data[0..192]);
-
-    println!("{}\n", cartridge_header);
-
-    let entry_opcode = Opcode::from_le_bytes(cartridge_header.entry_opcode);
+    let entry_opcode = Opcode(bus.read_u32(0x80000000));
 
     println!("{:#?}", entry_opcode);
 
