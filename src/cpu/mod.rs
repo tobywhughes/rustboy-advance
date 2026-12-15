@@ -1,2 +1,2 @@
-// mod cpu;
-pub mod registers;
+pub mod cpu;
+mod registers;
