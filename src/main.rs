@@ -43,7 +43,7 @@ fn main() {
 
     let bus: Bus = Bus::initialize(config.rom.path);
 
-    let entry_opcode = Opcode(bus.read_u32(0x80000000));
+    let entry_opcode = Opcode(bus.read_u32(0x08000000));
 
     println!("{:#?}", entry_opcode);
 
