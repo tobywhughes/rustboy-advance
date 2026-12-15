@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use std::fs;
 
-use crate::{bus::Bus, cpu::cpu::CPU, opcode::Opcode};
+use crate::system::System;
 
 mod address;
 mod bitwise;
@@ -11,6 +11,7 @@ mod condition;
 mod cpu;
 mod instruction;
 mod opcode;
+mod system;
 
 #[derive(Deserialize)]
 struct Config {
@@ -42,12 +43,11 @@ fn main() {
 
     println!("ROM PATH: {}", config.rom.path);
 
-    let cpu: CPU = CPU::default();
-    let bus: Bus = Bus::initialize(config.rom.path);
+    let system = System::boot(config.rom.path);
 
-    let entry_opcode = Opcode(bus.read_u32(cpu.registers.program_counter()));
+    let entry_opcode = system.fetch_opcode();
 
     println!("{:#?}", entry_opcode);
 
-    rustboy_advance::run();
+    system.halt();
 }
