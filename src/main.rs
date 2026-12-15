@@ -1,13 +1,14 @@
 use serde::Deserialize;
 use std::fs;
 
-use crate::{bus::Bus, opcode::Opcode};
+use crate::{bus::Bus, cpu::registers::Registers, opcode::Opcode};
 
 mod address;
 mod bitwise;
 mod bus;
 mod cartridge;
 mod condition;
+mod cpu;
 mod instruction;
 mod opcode;
 
@@ -41,9 +42,10 @@ fn main() {
 
     println!("ROM PATH: {}", config.rom.path);
 
+    let registers: Registers = Registers::default(); // Temp just to test register init
     let bus: Bus = Bus::initialize(config.rom.path);
 
-    let entry_opcode = Opcode(bus.read_u32(0x08000000));
+    let entry_opcode = Opcode(bus.read_u32(registers.program_counter()));
 
     println!("{:#?}", entry_opcode);
 
