@@ -1,0 +1,1 @@
+Fun side project working on a GBA emulator in rust. Just a learning project. Agents not allowed to write code.
