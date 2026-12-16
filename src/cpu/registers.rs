@@ -28,6 +28,10 @@ impl Registers {
     pub fn set_register_by_index(&mut self, index: usize, value: u32) {
         self.registers[index] = value;
     }
+
+    pub fn get_register_by_index(&mut self, index: usize) -> u32 {
+        self.registers[index]
+    }
 }
 
 impl Default for Registers {

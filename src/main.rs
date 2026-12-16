@@ -10,6 +10,7 @@ mod cartridge;
 mod condition;
 mod cpu;
 mod instruction;
+mod interrupt;
 mod opcode;
 mod system;
 

@@ -35,7 +35,7 @@ impl System {
             // DECODE!
             let instruction = Instruction::from_opcode(opcode);
 
-            let is_error = instruction.execute(&mut self.cpu);
+            let is_error = instruction.execute(&mut self.bus, &mut self.cpu);
 
             if is_error {
                 // println!("{:#?}", opcode);

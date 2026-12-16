@@ -58,7 +58,7 @@ impl DataProcessing {
 
     pub fn execute(&self, cpu: &mut CPU) {
         if !self.condition.always() {
-            todo!("Branch condition codes handling not yet implemented")
+            todo!("condition codes handling not yet implemented")
         }
 
         if self.set_condition_codes {
@@ -70,7 +70,8 @@ impl DataProcessing {
         if !self.is_immediate {
             unimplemented!("Secondary operand data processing unimplementerd")
         } else {
-            value = (self.immediate_value as u32) << (self.immediate_value_shift * 2)
+            value =
+                (self.immediate_value as u32).rotate_right(self.immediate_value_shift as u32 * 2)
         }
 
         match self.processing_opcode {
@@ -89,29 +90,30 @@ impl DataProcessing {
 
 impl fmt::Debug for DataProcessing {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut debug_struct = f.debug_struct("Data Processing");
+        let mut debug_struct_fields = debug_struct
+            .field("Condition", &self.condition)
+            .field("Set Condition Codes", &self.set_condition_codes)
+            .field("Processing Opcode", &self.processing_opcode)
+            .field("Primary Operand Register", &self.primary_operand_register)
+            .field("Destination Register", &self.destination_register);
+
         if self.is_immediate {
-            f.debug_struct("Data Processing")
-                .field("Condition", &self.condition)
-                .field("Set Condition Codes", &self.set_condition_codes)
-                .field("Processing Opcode", &self.processing_opcode)
-                .field("Primary Operand Register", &self.primary_operand_register)
-                .field("Immediate Value", &self.immediate_value)
-                .field("Destination Register", &self.destination_register)
-                .field("Immediate Value Shift", &self.immediate_value_shift)
-                .finish()
+            debug_struct_fields = debug_struct_fields
+                .field(
+                    "Immediate Value",
+                    &format_args!("0x{:02X}", &self.immediate_value),
+                )
+                .field("Immediate Value Shift", &self.immediate_value_shift);
         } else {
-            f.debug_struct("Data Processing")
-                .field("Condition", &self.condition)
-                .field("Set Condition Codes", &self.set_condition_codes)
-                .field("Processing Opcode", &self.processing_opcode)
-                .field("Primary Operand Register", &self.primary_operand_register)
+            debug_struct_fields = debug_struct_fields
                 .field(
                     "Secondary Operand Register",
                     &self.secondary_operand_register,
                 )
-                .field("Destination Register", &self.destination_register)
-                .field("Secondary Operand Shift", &self.secondary_operand_shift)
-                .finish()
+                .field("Secondary Operand Shift", &self.secondary_operand_shift);
         }
+
+        debug_struct_fields.finish()
     }
 }
