@@ -1,4 +1,9 @@
-use crate::{bus::Bus, cpu::cpu::CPU, opcode::Opcode};
+use crate::{
+    bus::Bus,
+    cpu::cpu::CPU,
+    instruction::{self, Instruction},
+    opcode::Opcode,
+};
 
 pub struct System {
     cpu: CPU,
@@ -23,8 +28,30 @@ impl System {
         Opcode(opcode_value)
     }
 
+    pub fn run(&mut self) {
+        loop {
+            // FETCH!
+            let opcode = self.fetch_opcode();
+
+            // SOME TEMP DEBUG
+            println!("PC: 0x{:08X}", self.cpu.registers.program_counter());
+            println!("{:#?}", opcode);
+
+            // DECODE!
+            let instruction = Instruction::from_opcode(opcode);
+
+            let is_error = instruction.execute(&mut self.cpu);
+
+            if is_error {
+                // println!("{:#?}", opcode);
+                self.halt();
+            }
+        }
+    }
+
     pub fn halt(&self) {
-        // In practice probably some diagnostics
+        println!("PC: 0x{:08X}", self.cpu.registers.program_counter());
+
         panic!("HALT")
     }
 }

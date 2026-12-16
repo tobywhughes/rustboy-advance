@@ -1,6 +1,9 @@
 use std::fmt;
 
-use crate::{address::Offset, condition::ConditionCode, opcode::Opcode};
+use crate::{address::Offset, bus::Bus, condition::ConditionCode, cpu::cpu::CPU, opcode::Opcode};
+
+// May need to change in the future depending on how I work out the pipeline functionality
+const PIPELINE_INCREMENT: i32 = 0x8;
 
 pub struct Branch {
     condition: ConditionCode,
@@ -15,6 +18,20 @@ impl Branch {
             link: (opcode.0 & 0x01000000) > 0,
             offset: Offset::from_opcode(opcode),
         }
+    }
+
+    pub fn execute(&self, cpu: &mut CPU) {
+        if !self.condition.always() {
+            todo!("Branch condition codes handling not yet implemented")
+        }
+
+        let new_program_coutner = cpu
+            .registers
+            .program_counter()
+            .wrapping_add_signed(self.offset.as_i32())
+            .wrapping_add_signed(PIPELINE_INCREMENT);
+
+        cpu.registers.set_program_counter(new_program_coutner);
     }
 }
 
@@ -41,6 +58,18 @@ impl Instruction {
             0b101 => Instruction::Branch(Branch::from_opcode(opcode)),
             _ => Instruction::Unimplemented,
         }
+    }
+
+    pub fn execute(&self, cpu: &mut CPU) -> bool {
+        // Kinda silly, but I'll figure out something I like later
+        let mut is_error = false;
+
+        match self {
+            Self::Branch(branch) => branch.execute(cpu),
+            Self::Unimplemented => is_error = true,
+        };
+
+        is_error
     }
 }
 

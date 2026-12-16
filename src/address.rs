@@ -11,6 +11,10 @@ impl Offset {
         let sign_extended_value = sign_extend(opcode.into(), 24);
         Offset(sign_extended_value << 2)
     }
+
+    pub fn as_i32(&self) -> i32 {
+        self.0
+    }
 }
 
 impl fmt::Debug for Offset {

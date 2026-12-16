@@ -14,6 +14,10 @@ impl Registers {
     pub fn program_counter(&self) -> u32 {
         self.registers[PC]
     }
+
+    pub fn set_program_counter(&mut self, value: u32) {
+        self.registers[PC] = value;
+    }
 }
 
 impl Default for Registers {

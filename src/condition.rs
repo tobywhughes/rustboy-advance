@@ -37,6 +37,10 @@ impl ConditionCode {
 
         String::from(mnemonic)
     }
+
+    pub fn always(&self) -> bool {
+        self.0 == 0b1110
+    }
 }
 
 impl fmt::Debug for ConditionCode {

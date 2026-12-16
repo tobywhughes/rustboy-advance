@@ -43,11 +43,9 @@ fn main() {
 
     println!("ROM PATH: {}", config.rom.path);
 
-    let system = System::boot(config.rom.path);
+    let mut system = System::boot(config.rom.path);
 
-    let entry_opcode = system.fetch_opcode();
-
-    println!("{:#?}", entry_opcode);
+    system.run();
 
     system.halt();
 }
