@@ -3,7 +3,7 @@
 use core::fmt;
 use std::ops::{Shl, Shr};
 
-use crate::instruction::Instruction;
+use crate::instruction::instruction::Instruction;
 
 #[repr(transparent)]
 #[derive(Clone, Copy)]

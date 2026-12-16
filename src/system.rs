@@ -1,9 +1,4 @@
-use crate::{
-    bus::Bus,
-    cpu::cpu::CPU,
-    instruction::{self, Instruction},
-    opcode::Opcode,
-};
+use crate::{bus::Bus, cpu::cpu::CPU, instruction::instruction::Instruction, opcode::Opcode};
 
 pub struct System {
     cpu: CPU,
@@ -50,7 +45,7 @@ impl System {
     }
 
     pub fn halt(&self) {
-        println!("PC: 0x{:08X}", self.cpu.registers.program_counter());
+        println!("{:#?}", self.cpu.registers);
 
         panic!("HALT")
     }

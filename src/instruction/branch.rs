@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::{address::Offset, bus::Bus, condition::ConditionCode, cpu::cpu::CPU, opcode::Opcode};
+use crate::{address::Offset, condition::ConditionCode, cpu::cpu::CPU, opcode::Opcode};
 
 // May need to change in the future depending on how I work out the pipeline functionality
 const PIPELINE_INCREMENT: i32 = 0x8;
@@ -42,42 +42,5 @@ impl fmt::Debug for Branch {
             .field("Link", &self.link)
             .field("Offset", &self.offset)
             .finish()
-    }
-}
-
-pub enum Instruction {
-    Branch(Branch),
-    Unimplemented,
-}
-
-impl Instruction {
-    pub fn from_opcode(opcode: Opcode) -> Instruction {
-        let opcode_triple: u32 = (opcode >> 25) & 0x7;
-
-        match opcode_triple {
-            0b101 => Instruction::Branch(Branch::from_opcode(opcode)),
-            _ => Instruction::Unimplemented,
-        }
-    }
-
-    pub fn execute(&self, cpu: &mut CPU) -> bool {
-        // Kinda silly, but I'll figure out something I like later
-        let mut is_error = false;
-
-        match self {
-            Self::Branch(branch) => branch.execute(cpu),
-            Self::Unimplemented => is_error = true,
-        };
-
-        is_error
-    }
-}
-
-impl fmt::Debug for Instruction {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Branch(branch) => write!(f, "{:#?}", branch),
-            Self::Unimplemented => write!(f, "Unimplemented"),
-        }
     }
 }
