@@ -25,6 +25,19 @@ impl System {
 
     pub fn run(&mut self) {
         loop {
+            if self
+                .cpu
+                .registers
+                .current_program_status_register
+                .is_thumb_mode()
+            {
+                println!("unimplemented thumb mode");
+                println!("PC: 0x{:08X}", self.cpu.registers.program_counter());
+                // println!("{:#?}", opcode);
+
+                self.halt();
+            }
+
             // FETCH!
             let opcode = self.fetch_opcode();
 

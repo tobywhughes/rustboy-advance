@@ -1,12 +1,26 @@
 use std::fmt;
 
-use crate::bitwise::bit;
+use crate::bitwise::{bit, clear_bit, set_bit};
 
 const PC: usize = 15;
 
 #[repr(transparent)]
 #[derive(Clone, Copy)]
 pub struct CurrentProgramStatusRegister(pub u32);
+
+impl CurrentProgramStatusRegister {
+    pub fn set_thumb_mode(&mut self) {
+        set_bit(&mut self.0, 5)
+    }
+
+    pub fn clear_thumb_mode(&mut self) {
+        clear_bit(&mut self.0, 5);
+    }
+
+    pub fn is_thumb_mode(&self) -> bool {
+        bit(self.0, 5)
+    }
+}
 
 #[derive(PartialEq)]
 enum CPUMode {
@@ -37,7 +51,7 @@ impl From<u32> for CPUMode {
 
 pub struct Registers {
     registers: [u32; 16], // Active Registers
-    current_program_status_register: CurrentProgramStatusRegister,
+    pub current_program_status_register: CurrentProgramStatusRegister,
     cpu_mode: CPUMode,
 
     // Banking
@@ -73,7 +87,13 @@ impl Registers {
     }
 
     pub fn set_program_counter(&mut self, value: u32) {
-        self.registers[PC] = value;
+        let masked_value = if self.current_program_status_register.is_thumb_mode() {
+            value & !0x1
+        } else {
+            value & !0x3
+        };
+
+        self.registers[PC] = masked_value;
     }
 
     pub fn increment_program_counter(&mut self) {

@@ -12,8 +12,8 @@ pub struct Branch {
 }
 
 impl Branch {
-    pub fn from_opcode(opcode: Opcode) -> Branch {
-        Branch {
+    pub fn from_opcode(opcode: Opcode) -> Self {
+        Self {
             condition: ConditionCode::from_opcode(opcode),
             link: (opcode.0 & 0x01000000) > 0,
             offset: Offset::from_opcode(opcode),

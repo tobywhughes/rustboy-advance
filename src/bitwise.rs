@@ -6,3 +6,11 @@ pub fn sign_extend(value: u32, from_bit: u32) -> i32 {
 pub fn bit(value: u32, bit: u32) -> bool {
     (value & (1 << bit)) != 0
 }
+
+pub fn set_bit(value: &mut u32, bit: u32) {
+    *value |= (1 << bit);
+}
+
+pub fn clear_bit(value: &mut u32, bit: u32) {
+    *value &= !(1 << bit)
+}

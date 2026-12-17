@@ -6,6 +6,7 @@ use crate::{
     cpu::cpu::CPU,
     instruction::{
         branch::Branch,
+        branch_exchange::{self, BranchAndExchange},
         data_processing::DataProcessing,
         program_status_register_transfer::{self, ProgramStatusRegisterTransfer},
         single_data_transfer::SingleDataTransfer,
@@ -18,6 +19,7 @@ pub enum Instruction {
     DataProcessing(DataProcessing),
     SingleDataTransfer(SingleDataTransfer),
     ProgramStatusRegisterTransfer(ProgramStatusRegisterTransfer),
+    BranchAndExchange(BranchAndExchange),
     Unimplemented,
 }
 
@@ -41,14 +43,19 @@ impl Instruction {
                             ProgramStatusRegisterTransfer::from_opcode(opcode),
                         )
                     } else {
-                        Instruction::Unimplemented
+                        let is_bx = !bit(opcode.into(), 7);
+                        if is_bx {
+                            Instruction::BranchAndExchange(BranchAndExchange::from_opcode(opcode))
+                        } else {
+                            Instruction::Unimplemented
+                        }
                     }
                 } else {
                     Instruction::DataProcessing(DataProcessing::from_opcode(opcode))
                 }
             }
             _ => {
-                // println!("Unimplemented Triple: 0b{:03b}", opcode_triple);
+                println!("Unimplemented Triple: 0b{:03b}", opcode_triple);
                 Instruction::Unimplemented
             }
         }
@@ -67,6 +74,7 @@ impl Instruction {
             Self::ProgramStatusRegisterTransfer(program_status_register_transfer) => {
                 program_status_register_transfer.execute(cpu)
             }
+            Self::BranchAndExchange(branch_exchange) => branch_exchange.execute(cpu),
             Self::Unimplemented => is_error = true,
         };
 
@@ -85,6 +93,7 @@ impl fmt::Debug for Instruction {
             Self::ProgramStatusRegisterTransfer(program_status_register_transfer) => {
                 write!(f, "{:#?}", program_status_register_transfer)
             }
+            Self::BranchAndExchange(branch_exchange) => write!(f, "{:#?}", branch_exchange),
             Self::Unimplemented => write!(f, "Unimplemented"),
         }
     }
