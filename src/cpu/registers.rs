@@ -1,16 +1,71 @@
 use std::fmt;
 
+use crate::bitwise::bit;
+
 const PC: usize = 15;
+
+#[repr(transparent)]
+#[derive(Clone, Copy)]
+pub struct CurrentProgramStatusRegister(pub u32);
+
+#[derive(PartialEq)]
+enum CPUMode {
+    User = 0x10,
+    FIQ = 0x11,
+    IRQ = 0x12,
+    Supervisor = 0x13,
+    Abort = 0x17,
+    Undefined = 0x1B,
+    System = 0x1F,
+    Panic,
+}
+
+impl From<u32> for CPUMode {
+    fn from(value: u32) -> Self {
+        match value {
+            0x10 => CPUMode::User,
+            0x11 => CPUMode::FIQ,
+            0x12 => CPUMode::IRQ,
+            0x13 => CPUMode::Supervisor,
+            0x17 => CPUMode::Abort,
+            0x1B => CPUMode::Undefined,
+            0x1F => CPUMode::System,
+            _ => CPUMode::Panic,
+        }
+    }
+}
 
 pub struct Registers {
     registers: [u32; 16], // Active Registers
+    current_program_status_register: CurrentProgramStatusRegister,
+    cpu_mode: CPUMode,
+
+    // Banking
+    user_bank: [u32; 2],
+    fiq_bank: [u32; 7],
+    irq_bank: [u32; 2],
+    supervisor_bank: [u32; 2],
+    abort_bank: [u32; 2],
+    undefined_bank: [u32; 2],
+    non_fiq_bank: [u32; 5],
 }
 
 impl Registers {
     pub fn new(pc: u32) -> Self {
         let mut registers = [0; 16];
         registers[PC] = pc;
-        Self { registers }
+        Self {
+            registers,
+            current_program_status_register: CurrentProgramStatusRegister(0),
+            cpu_mode: CPUMode::System,
+            user_bank: [0; 2],
+            fiq_bank: [0; 7],
+            irq_bank: [0; 2],
+            supervisor_bank: [0; 2],
+            abort_bank: [0; 2],
+            undefined_bank: [0; 2],
+            non_fiq_bank: [0; 5],
+        }
     }
 
     pub fn program_counter(&self) -> u32 {
@@ -31,6 +86,62 @@ impl Registers {
 
     pub fn get_register_by_index(&mut self, index: usize) -> u32 {
         self.registers[index]
+    }
+
+    pub fn set_cpsr(&mut self, value: u32) {
+        if value > 0xFF || bit(value, 5) {
+            unimplemented!("only have mode switching so far")
+        }
+
+        let cpu_mode = CPUMode::from(value & 0x1F);
+
+        if cpu_mode == CPUMode::Panic {
+            panic!("Invalid mode switch")
+        } else {
+            if (cpu_mode != self.cpu_mode) {
+                self.set_cpu_mode(cpu_mode)
+            }
+        }
+
+        self.current_program_status_register = CurrentProgramStatusRegister(value);
+    }
+
+    fn set_cpu_mode(&mut self, cpu_mode: CPUMode) {
+        match self.cpu_mode {
+            CPUMode::User | CPUMode::System => {
+                self.user_bank.copy_from_slice(&self.registers[13..=14]);
+            }
+            CPUMode::FIQ => {
+                self.fiq_bank.copy_from_slice(&self.registers[8..=14]);
+                self.registers[8..=12].copy_from_slice(&self.non_fiq_bank);
+            }
+            CPUMode::IRQ => self.irq_bank.copy_from_slice(&self.registers[13..=14]),
+            CPUMode::Supervisor => self
+                .supervisor_bank
+                .copy_from_slice(&self.registers[13..=14]),
+            CPUMode::Abort => self.abort_bank.copy_from_slice(&self.registers[13..=14]),
+            CPUMode::Undefined => self
+                .undefined_bank
+                .copy_from_slice(&self.registers[13..=14]),
+            CPUMode::Panic => unreachable!("Invalid current CPU mode"),
+        }
+
+        match cpu_mode {
+            CPUMode::User | CPUMode::System => {
+                self.registers[13..=14].copy_from_slice(&self.user_bank);
+            }
+            CPUMode::FIQ => {
+                self.non_fiq_bank.copy_from_slice(&self.registers[8..=12]);
+                self.registers[8..=14].copy_from_slice(&self.fiq_bank);
+            }
+            CPUMode::IRQ => self.registers[13..=14].copy_from_slice(&self.irq_bank),
+            CPUMode::Supervisor => self.registers[13..=14].copy_from_slice(&self.supervisor_bank),
+            CPUMode::Abort => self.registers[13..=14].copy_from_slice(&self.abort_bank),
+            CPUMode::Undefined => self.registers[13..=14].copy_from_slice(&self.undefined_bank),
+            CPUMode::Panic => unreachable!("Invalid target CPU mode"),
+        }
+
+        self.cpu_mode = cpu_mode;
     }
 }
 
@@ -64,3 +175,20 @@ impl fmt::Debug for Registers {
         // write!(f, "0x{:08X} - 0b{:032b}", self.0, self.0)
     }
 }
+
+// Current Program Status Register (CPSR)
+//   Bit   Expl.
+//   31    N - Sign Flag       (0=Not Signed, 1=Signed)               ;\
+//   30    Z - Zero Flag       (0=Not Zero, 1=Zero)                   ; Condition
+//   29    C - Carry Flag      (0=Borrow/No Carry, 1=Carry/No Borrow) ; Code Flags
+//   28    V - Overflow Flag   (0=No Overflow, 1=Overflow)            ;/
+//   27    Q - Sticky Overflow (1=Sticky Overflow, ARMv5TE and up only)
+//   26-25 Reserved            (For future use) - Do not change manually!
+//   24    J - Jazelle Mode    (1=Jazelle Bytecode instructions) (if supported)
+//   23-10 Reserved            (For future use) - Do not change manually!
+//   9     E - Endian          (... Big endian)                  (ARM11 ?)
+//   8     A - Abort disable   (1=Disable Imprecise Data Aborts) (ARM11 only)
+//   7     I - IRQ disable     (0=Enable, 1=Disable)                     ;\
+//   6     F - FIQ disable     (0=Enable, 1=Disable)                     ; Control
+//   5     T - State Bit       (0=ARM, 1=THUMB) - Do not change manually!; Bits
+//   4-0   M4-M0 - Mode Bits   (See below)                               ;/

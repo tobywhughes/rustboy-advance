@@ -14,6 +14,7 @@ impl From<Opcode> for u32 {
         opcode.0
     }
 }
+
 impl Shr<u32> for Opcode {
     type Output = u32;
 

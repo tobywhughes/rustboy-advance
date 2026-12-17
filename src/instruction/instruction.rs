@@ -1,10 +1,14 @@
 use std::fmt;
 
 use crate::{
+    bitwise::bit,
     bus::Bus,
     cpu::cpu::CPU,
     instruction::{
-        branch::Branch, data_processing::DataProcessing, single_data_transfer::SingleDataTransfer,
+        branch::Branch,
+        data_processing::DataProcessing,
+        program_status_register_transfer::{self, ProgramStatusRegisterTransfer},
+        single_data_transfer::SingleDataTransfer,
     },
     opcode::Opcode,
 };
@@ -13,6 +17,7 @@ pub enum Instruction {
     Branch(Branch),
     DataProcessing(DataProcessing),
     SingleDataTransfer(SingleDataTransfer),
+    ProgramStatusRegisterTransfer(ProgramStatusRegisterTransfer),
     Unimplemented,
 }
 
@@ -24,6 +29,24 @@ impl Instruction {
             0b101 => Instruction::Branch(Branch::from_opcode(opcode)),
             0b001 => Instruction::DataProcessing(DataProcessing::from_opcode(opcode)),
             0b010 => Instruction::SingleDataTransfer(SingleDataTransfer::from_opcode(opcode)),
+            0b000 => {
+                let processing_opcode = (opcode >> 21) & 0xF;
+                let is_special_encoding =
+                    !bit(opcode.into(), 20) && (0b1000..=0b1011).contains(&processing_opcode);
+
+                if (is_special_encoding) {
+                    let is_psr = !bit(opcode.into(), 4);
+                    if is_psr {
+                        Instruction::ProgramStatusRegisterTransfer(
+                            ProgramStatusRegisterTransfer::from_opcode(opcode),
+                        )
+                    } else {
+                        Instruction::Unimplemented
+                    }
+                } else {
+                    Instruction::DataProcessing(DataProcessing::from_opcode(opcode))
+                }
+            }
             _ => {
                 // println!("Unimplemented Triple: 0b{:03b}", opcode_triple);
                 Instruction::Unimplemented
@@ -41,6 +64,9 @@ impl Instruction {
             Self::SingleDataTransfer(single_data_transfer) => {
                 single_data_transfer.execute(bus, cpu)
             }
+            Self::ProgramStatusRegisterTransfer(program_status_register_transfer) => {
+                program_status_register_transfer.execute(cpu)
+            }
             Self::Unimplemented => is_error = true,
         };
 
@@ -56,7 +82,12 @@ impl fmt::Debug for Instruction {
             Self::SingleDataTransfer(single_data_transfer) => {
                 write!(f, "{:#?}", single_data_transfer)
             }
+            Self::ProgramStatusRegisterTransfer(program_status_register_transfer) => {
+                write!(f, "{:#?}", program_status_register_transfer)
+            }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }
     }
 }
+
+//0b1110 000 1001 0 1001 1111 000000000000"
