@@ -4,6 +4,7 @@ use crate::{condition::ConditionCode, cpu::cpu::CPU, opcode::Opcode};
 
 enum DataProcessingOpcode {
     Move,
+    Add,
     Unimplemented,
     //1101
 }
@@ -11,8 +12,10 @@ enum DataProcessingOpcode {
 impl DataProcessingOpcode {
     fn from_opcode(opcode: Opcode) -> Self {
         let data_processing_opcode: u32 = (opcode >> 21) & 0xF;
+
         match data_processing_opcode {
             0b1101 => DataProcessingOpcode::Move,
+            0b0100 => DataProcessingOpcode::Add,
             _ => DataProcessingOpcode::Unimplemented,
         }
     }
@@ -22,6 +25,7 @@ impl fmt::Debug for DataProcessingOpcode {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Move => write!(f, "Move"),
+            Self::Add => write!(f, "Add"),
             Self::Unimplemented => write!(f, "Unimplemented"),
         }
     }
@@ -65,19 +69,28 @@ impl DataProcessing {
             unimplemented!("Condition code setting unimplemented")
         }
 
-        let mut value: u32;
+        let value: u32;
 
-        if !self.is_immediate {
-            unimplemented!("Secondary operand data processing unimplementerd")
-        } else {
+        if self.is_immediate {
             value =
                 (self.immediate_value as u32).rotate_right(self.immediate_value_shift as u32 * 2)
+        } else {
+            unimplemented!("Secondary operand data processing unimplementerd")
         }
 
         match self.processing_opcode {
             DataProcessingOpcode::Move => {
                 cpu.registers
                     .set_register_by_index(self.destination_register, value);
+            }
+            DataProcessingOpcode::Add => {
+                let result_value = cpu
+                    .registers
+                    .get_register_by_index(self.primary_operand_register)
+                    .wrapping_add(value);
+
+                cpu.registers
+                    .set_register_by_index(self.destination_register, result_value);
             }
             _ => {
                 unimplemented!("Data Processing unimplemented");
