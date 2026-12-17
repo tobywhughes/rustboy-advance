@@ -35,4 +35,17 @@ impl Cartridge {
             0
         }
     }
+
+    pub fn read_u16(&self, address: u32) -> u16 {
+        let address_low: usize = address as usize;
+        let address_high: usize = address as usize + 2;
+
+        if address_high <= self.raw_data.len() {
+            let bytes: [u8; 2] = self.raw_data[address_low..address_high].try_into().unwrap();
+
+            u16::from_le_bytes(bytes)
+        } else {
+            0
+        }
+    }
 }

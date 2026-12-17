@@ -11,7 +11,7 @@ use crate::{
         program_status_register_transfer::{self, ProgramStatusRegisterTransfer},
         single_data_transfer::SingleDataTransfer,
     },
-    opcode::Opcode,
+    opcode::{Opcode, ThumbCode},
 };
 
 pub enum Instruction {
@@ -99,4 +99,27 @@ impl fmt::Debug for Instruction {
     }
 }
 
-//0b1110 000 1001 0 1001 1111 000000000000"
+pub enum ThumbInstruction {
+    Unimplemented,
+}
+
+impl ThumbInstruction {
+    pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
+        ThumbInstruction::Unimplemented
+    }
+
+    pub fn execute(&self, bus: &mut Bus, cpu: &mut CPU) -> bool {
+        // Kinda silly, but I'll figure out something I like later
+        // let mut is_error = false;
+
+        true
+    }
+}
+
+impl fmt::Debug for ThumbInstruction {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Unimplemented => write!(f, "Unimplemented"),
+        }
+    }
+}

@@ -97,7 +97,11 @@ impl Registers {
     }
 
     pub fn increment_program_counter(&mut self) {
-        self.registers[PC] += 4;
+        self.registers[PC] += if self.current_program_status_register.is_thumb_mode() {
+            2
+        } else {
+            4
+        };
     }
 
     pub fn set_register_by_index(&mut self, index: usize, value: u32) {
@@ -105,7 +109,15 @@ impl Registers {
     }
 
     pub fn get_register_by_index(&mut self, index: usize) -> u32 {
-        self.registers[index]
+        if index == PC {
+            if self.current_program_status_register.is_thumb_mode() {
+                self.registers[index] + 4
+            } else {
+                self.registers[index] + 8
+            }
+        } else {
+            self.registers[index]
+        }
     }
 
     pub fn set_cpsr(&mut self, value: u32) {
