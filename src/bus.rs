@@ -23,7 +23,10 @@ impl Bus {
     pub fn read_u32(&self, address: u32) -> u32 {
         match address {
             GAME_PAK_ROM_START..0x0A000000 => self.cartridge.read_u32(address - GAME_PAK_ROM_START),
-            _ => unimplemented!("Address not mapped"),
+            _ => {
+                println!("Attempted read at unmapped address [0x{:08X}]", address);
+                unimplemented!("Address not mapped")
+            }
         }
     }
 
@@ -37,6 +40,12 @@ impl Bus {
                 );
                 unimplemented!("Address not mapped")
             }
+        }
+    }
+
+    pub fn read_u8(&self, address: u32) -> u8 {
+        match address {
+            _ => unimplemented!("Address not mapped"),
         }
     }
 

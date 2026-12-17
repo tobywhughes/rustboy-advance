@@ -61,13 +61,20 @@ impl SingleDataTransfer {
         }
 
         if self.is_load {
-            unimplemented!("load unimplemented")
+            let load_value = if self.is_byte_transfer {
+                bus.read_u8(transfer_base) as u32
+            } else {
+                bus.read_u32(transfer_base)
+            };
+
+            cpu.registers
+                .set_register_by_index(self.destination_register, load_value);
         } else {
             let store_value = cpu
                 .registers
                 .get_register_by_index(self.destination_register);
 
-            if (self.is_byte_transfer) {
+            if self.is_byte_transfer {
                 bus.write_u8(transfer_base, store_value as u8)
             } else {
                 bus.write_u32(transfer_base, store_value);
