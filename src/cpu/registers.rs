@@ -9,6 +9,10 @@ const ZERO_FLAG: u32 = 30;
 const CARRY_FLAG: u32 = 29;
 const OVERFLOW_FLAG: u32 = 28;
 
+const FLAG_MASK: u32 = 0xF000_0000;
+const CONTROL_MASK: u32 = 0x0000_00FF;
+const T_MASK: u32 = 0x0000_0020;
+
 #[repr(transparent)]
 #[derive(Clone, Copy)]
 pub struct CurrentProgramStatusRegister(pub u32);
@@ -123,7 +127,7 @@ impl Registers {
         registers[PC] = pc;
         Self {
             registers,
-            current_program_status_register: CurrentProgramStatusRegister(0),
+            current_program_status_register: CurrentProgramStatusRegister(0x1F),
             cpu_mode: CPUMode::System,
             user_bank: [0; 2],
             fiq_bank: [0; 7],
@@ -173,17 +177,34 @@ impl Registers {
         }
     }
 
-    pub fn set_cpsr(&mut self, value: u32) {
-        if value > 0xFF || bit(value, 5) {
-            unimplemented!("only have mode switching so far")
+    pub fn set_cpsr(&mut self, mut value: u32, is_flags_preserve: bool, is_control_preserve: bool) {
+        if is_flags_preserve {
+            value = (self.current_program_status_register.0 & FLAG_MASK) | (value & !FLAG_MASK)
         }
+
+        if is_control_preserve {
+            value =
+                (self.current_program_status_register.0 & CONTROL_MASK) | (value & !CONTROL_MASK)
+        }
+
+        debug_assert_eq!(
+            bit(self.current_program_status_register.0, 5),
+            bit(value, 5),
+            "T bit updated?"
+        );
+
+        // Preserve T value always
+        value = (self.current_program_status_register.0 & T_MASK) | (value & !T_MASK);
+
+        // Get rid of reserved bits
+        value &= FLAG_MASK | CONTROL_MASK;
 
         let cpu_mode = CPUMode::from(value & 0x1F);
 
         if cpu_mode == CPUMode::Panic {
             panic!("Invalid mode switch")
         } else {
-            if (cpu_mode != self.cpu_mode) {
+            if cpu_mode != self.cpu_mode {
                 self.set_cpu_mode(cpu_mode)
             }
         }

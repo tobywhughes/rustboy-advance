@@ -1,28 +1,3 @@
-// enum DataProcessingOpcode {
-//     Move,
-//     Unimplemented,
-//     //1101
-// }
-
-// impl DataProcessingOpcode {
-//     fn from_opcode(opcode: Opcode) -> Self {
-//         let data_processing_opcode: u32 = (opcode >> 21) & 0xF;
-//         match data_processing_opcode {
-//             0b1101 => DataProcessingOpcode::Move,
-//             _ => DataProcessingOpcode::Unimplemented,
-//         }
-//     }
-// }
-
-// impl fmt::Debug for DataProcessingOpcode {
-//     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-//         match self {
-//             Self::Move => write!(f, "Move"),
-//             Self::Unimplemented => write!(f, "Unimplemented"),
-//         }
-//     }
-// }
-
 use std::fmt;
 
 use crate::{bitwise::bit, bus::Bus, condition::ConditionCode, cpu::cpu::CPU, opcode::Opcode};
@@ -32,6 +7,8 @@ pub struct ProgramStatusRegisterTransfer {
     is_move_to_status: bool,
     is_immediate_msr: bool,
     is_spsr_transfer: bool,
+    is_flags_preserve: bool,
+    is_control_preserve: bool,
     source_register: usize,
     destination_register: usize,
     immediate_value: u8,
@@ -44,6 +21,8 @@ impl ProgramStatusRegisterTransfer {
             is_move_to_status: bit(opcode.into(), 21),
             is_immediate_msr: bit(opcode.into(), 25),
             is_spsr_transfer: bit(opcode.into(), 22),
+            is_flags_preserve: !bit(opcode.into(), 19),
+            is_control_preserve: !bit(opcode.into(), 16),
             source_register: (opcode.0 & 0xF) as usize,
             destination_register: ((opcode.0 >> 12) & 0xF) as usize,
             immediate_value: (opcode.0 & 0xFF) as u8,
@@ -65,7 +44,11 @@ impl ProgramStatusRegisterTransfer {
         if self.is_move_to_status {
             let source_value = cpu.registers.get_register_by_index(self.source_register);
 
-            cpu.registers.set_cpsr(source_value);
+            cpu.registers.set_cpsr(
+                source_value,
+                self.is_flags_preserve,
+                self.is_control_preserve,
+            );
         } else {
             unimplemented!("mrs");
         }
@@ -84,6 +67,10 @@ impl fmt::Debug for ProgramStatusRegisterTransfer {
             .field("SPSR Transfer", &self.is_spsr_transfer);
 
         if self.is_move_to_status {
+            debug_struct_fields = debug_struct_fields
+                .field("Flags Preserved", &self.is_flags_preserve)
+                .field("Control Preserved", &self.is_control_preserve);
+
             if self.is_immediate_msr {
                 debug_struct_fields = debug_struct_fields
                     .field(
