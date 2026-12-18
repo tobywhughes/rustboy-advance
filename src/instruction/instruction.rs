@@ -1,4 +1,4 @@
-use std::fmt;
+use std::fmt::{self, write};
 
 use crate::{
     bitwise::bit,
@@ -10,6 +10,7 @@ use crate::{
         data_processing::DataProcessing,
         program_status_register_transfer::{self, ProgramStatusRegisterTransfer},
         single_data_transfer::SingleDataTransfer,
+        thumb::program_counter_relative_load::{self, ProgramCounterRelativeLoad},
     },
     opcode::{Opcode, ThumbCode},
 };
@@ -100,25 +101,50 @@ impl fmt::Debug for Instruction {
 }
 
 pub enum ThumbInstruction {
+    ProgramCounterRelativeLoad(ProgramCounterRelativeLoad),
     Unimplemented,
 }
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
-        ThumbInstruction::Unimplemented
+        let thumbcode_triple: u16 = (thumbcode >> 13) & 0x7;
+
+        match thumbcode_triple {
+            0b010 => {
+                let is_pc_relative = ((thumbcode >> 11) & 0x3) == 0b01;
+
+                if is_pc_relative {
+                    ThumbInstruction::ProgramCounterRelativeLoad(
+                        ProgramCounterRelativeLoad::from_thumbcode(thumbcode),
+                    )
+                } else {
+                    ThumbInstruction::Unimplemented
+                }
+            }
+            _ => ThumbInstruction::Unimplemented,
+        }
     }
 
     pub fn execute(&self, bus: &mut Bus, cpu: &mut CPU) -> bool {
-        // Kinda silly, but I'll figure out something I like later
-        // let mut is_error = false;
+        let mut is_error = false;
 
-        true
+        match self {
+            Self::ProgramCounterRelativeLoad(program_counter_relative_load) => {
+                program_counter_relative_load.execute(bus, cpu)
+            }
+            Self::Unimplemented => is_error = true,
+        };
+
+        is_error
     }
 }
 
 impl fmt::Debug for ThumbInstruction {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::ProgramCounterRelativeLoad(program_counter_relative_load) => {
+                write!(f, "{:#?}", program_counter_relative_load)
+            }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }
     }

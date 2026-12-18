@@ -34,7 +34,6 @@ impl BranchAndExchange {
                 .clear_thumb_mode();
         }
 
-        println!("BX value: 0x{:08X}", value);
         cpu.registers.set_program_counter(value);
     }
 }
