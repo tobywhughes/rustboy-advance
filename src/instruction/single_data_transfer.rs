@@ -1,9 +1,8 @@
 use std::fmt;
 
-use crate::{bus::Bus, condition::ConditionCode, cpu::cpu::CPU, opcode::Opcode};
+use crate::{bus::Bus, cpu::cpu::CPU, opcode::Opcode};
 
 pub struct SingleDataTransfer {
-    condition: ConditionCode,
     is_offset_register: bool,
     is_pre_indexed: bool,
     is_offset_added: bool,
@@ -20,7 +19,6 @@ pub struct SingleDataTransfer {
 impl SingleDataTransfer {
     pub fn from_opcode(opcode: Opcode) -> Self {
         Self {
-            condition: ConditionCode::from_opcode(opcode),
             is_offset_register: (opcode.0 & 0x02000000) > 0,
             is_pre_indexed: (opcode.0 & 0x01000000) > 0,
             is_offset_added: (opcode.0 & 0x00800000) > 0,
@@ -36,11 +34,6 @@ impl SingleDataTransfer {
     }
 
     pub fn execute(&self, bus: &mut Bus, cpu: &mut CPU) {
-        if !self.condition.evaluate(cpu) {
-            cpu.registers.increment_program_counter();
-            return;
-        }
-
         if self.is_offset_register {
             unimplemented!("offset register handling unimplemented")
         }
@@ -102,7 +95,6 @@ impl fmt::Debug for SingleDataTransfer {
 
         let mut debug_struct = f.debug_struct(&transfer_type);
         let mut debug_struct_fields = debug_struct
-            .field("Condition", &self.condition)
             .field("Offset Register", &self.is_offset_register)
             .field("Pre-Indexed", &self.is_pre_indexed)
             .field("Offset Added", &self.is_offset_added)

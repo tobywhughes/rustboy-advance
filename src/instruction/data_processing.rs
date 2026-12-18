@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::{condition::ConditionCode, cpu::cpu::CPU, opcode::Opcode};
+use crate::{cpu::cpu::CPU, opcode::Opcode};
 
 enum DataProcessingOpcode {
     Move,
@@ -32,7 +32,6 @@ impl fmt::Debug for DataProcessingOpcode {
 }
 
 pub struct DataProcessing {
-    condition: ConditionCode,
     is_immediate: bool,
     processing_opcode: DataProcessingOpcode,
     set_condition_codes: bool,
@@ -47,7 +46,6 @@ pub struct DataProcessing {
 impl DataProcessing {
     pub fn from_opcode(opcode: Opcode) -> Self {
         Self {
-            condition: ConditionCode::from_opcode(opcode),
             is_immediate: (opcode.0 & 0x02000000) > 0,
             processing_opcode: DataProcessingOpcode::from_opcode(opcode),
             set_condition_codes: (opcode.0 & 0x00100000) > 0,
@@ -61,11 +59,6 @@ impl DataProcessing {
     }
 
     pub fn execute(&self, cpu: &mut CPU) {
-        if !self.condition.evaluate(cpu) {
-            cpu.registers.increment_program_counter();
-            return;
-        }
-
         if self.set_condition_codes {
             unimplemented!("Condition code setting unimplemented")
         }
@@ -106,7 +99,6 @@ impl fmt::Debug for DataProcessing {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let mut debug_struct = f.debug_struct("Data Processing");
         let mut debug_struct_fields = debug_struct
-            .field("Condition", &self.condition)
             .field("Set Condition Codes", &self.set_condition_codes)
             .field("Processing Opcode", &self.processing_opcode)
             .field("Primary Operand Register", &self.primary_operand_register)

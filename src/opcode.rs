@@ -3,7 +3,10 @@
 use core::fmt;
 use std::ops::{Shl, Shr};
 
-use crate::instruction::instruction::{Instruction, ThumbInstruction};
+use crate::{
+    condition::ConditionCode,
+    instruction::instruction::{Instruction, ThumbInstruction},
+};
 
 #[repr(transparent)]
 #[derive(Clone, Copy)]
@@ -48,6 +51,7 @@ impl fmt::Debug for Opcode {
         f.debug_struct("Opcode")
             .field("Value", &format_args!("0x{:08X}", self.0))
             .field("Binary", &format_args!("0b{:032b}", self.0))
+            .field("Condition", &ConditionCode::from_opcode(*self))
             .field("Instruction", &Instruction::from_opcode(*self))
             .finish()
 

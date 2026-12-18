@@ -1,8 +1,9 @@
-use std::fmt::{self, write};
+use std::fmt::{self};
 
 use crate::{
     bitwise::bit,
     bus::Bus,
+    condition::ConditionCode,
     cpu::cpu::CPU,
     instruction::{
         branch::Branch,
@@ -19,7 +20,12 @@ use crate::{
     opcode::{Opcode, ThumbCode},
 };
 
-pub enum Instruction {
+pub struct Instruction {
+    condition: ConditionCode,
+    operation: Operation,
+}
+
+pub enum Operation {
     Branch(Branch),
     DataProcessing(DataProcessing),
     SingleDataTransfer(SingleDataTransfer),
@@ -28,14 +34,14 @@ pub enum Instruction {
     Unimplemented,
 }
 
-impl Instruction {
-    pub fn from_opcode(opcode: Opcode) -> Instruction {
+impl Operation {
+    pub fn from_opcode(opcode: Opcode) -> Self {
         let opcode_triple: u32 = (opcode >> 25) & 0x7;
 
         match opcode_triple {
-            0b101 => Instruction::Branch(Branch::from_opcode(opcode)),
-            0b001 => Instruction::DataProcessing(DataProcessing::from_opcode(opcode)),
-            0b010 => Instruction::SingleDataTransfer(SingleDataTransfer::from_opcode(opcode)),
+            0b101 => Self::Branch(Branch::from_opcode(opcode)),
+            0b001 => Self::DataProcessing(DataProcessing::from_opcode(opcode)),
+            0b010 => Self::SingleDataTransfer(SingleDataTransfer::from_opcode(opcode)),
             0b000 => {
                 let processing_opcode = (opcode >> 21) & 0xF;
                 let is_special_encoding =
@@ -44,43 +50,56 @@ impl Instruction {
                 if (is_special_encoding) {
                     let is_psr = !bit(opcode, 4);
                     if is_psr {
-                        Instruction::ProgramStatusRegisterTransfer(
+                        Self::ProgramStatusRegisterTransfer(
                             ProgramStatusRegisterTransfer::from_opcode(opcode),
                         )
                     } else {
                         let is_bx = !bit(opcode, 7);
                         if is_bx {
-                            Instruction::BranchAndExchange(BranchAndExchange::from_opcode(opcode))
+                            Self::BranchAndExchange(BranchAndExchange::from_opcode(opcode))
                         } else {
-                            Instruction::Unimplemented
+                            Self::Unimplemented
                         }
                     }
                 } else {
-                    Instruction::DataProcessing(DataProcessing::from_opcode(opcode))
+                    Self::DataProcessing(DataProcessing::from_opcode(opcode))
                 }
             }
             _ => {
                 println!("Unimplemented Triple: 0b{:03b}", opcode_triple);
-                Instruction::Unimplemented
+                Self::Unimplemented
             }
+        }
+    }
+}
+
+impl Instruction {
+    pub fn from_opcode(opcode: Opcode) -> Self {
+        Self {
+            condition: ConditionCode::from_opcode(opcode),
+            operation: Operation::from_opcode(opcode),
         }
     }
 
     pub fn execute(&self, bus: &mut Bus, cpu: &mut CPU) -> bool {
-        // Kinda silly, but I'll figure out something I like later
         let mut is_error = false;
 
-        match self {
-            Self::Branch(branch) => branch.execute(cpu),
-            Self::DataProcessing(data_processing) => data_processing.execute(cpu),
-            Self::SingleDataTransfer(single_data_transfer) => {
+        if !self.condition.evaluate(cpu) {
+            cpu.registers.increment_program_counter();
+            return false;
+        }
+
+        match &self.operation {
+            Operation::Branch(branch) => branch.execute(cpu),
+            Operation::DataProcessing(data_processing) => data_processing.execute(cpu),
+            Operation::SingleDataTransfer(single_data_transfer) => {
                 single_data_transfer.execute(bus, cpu)
             }
-            Self::ProgramStatusRegisterTransfer(program_status_register_transfer) => {
+            Operation::ProgramStatusRegisterTransfer(program_status_register_transfer) => {
                 program_status_register_transfer.execute(cpu)
             }
-            Self::BranchAndExchange(branch_exchange) => branch_exchange.execute(cpu),
-            Self::Unimplemented => is_error = true,
+            Operation::BranchAndExchange(branch_exchange) => branch_exchange.execute(cpu),
+            Operation::Unimplemented => is_error = true,
         };
 
         is_error
@@ -89,17 +108,17 @@ impl Instruction {
 
 impl fmt::Debug for Instruction {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Branch(branch) => write!(f, "{:#?}", branch),
-            Self::DataProcessing(branch) => write!(f, "{:#?}", branch),
-            Self::SingleDataTransfer(single_data_transfer) => {
+        match &self.operation {
+            Operation::Branch(branch) => write!(f, "{:#?}", branch),
+            Operation::DataProcessing(branch) => write!(f, "{:#?}", branch),
+            Operation::SingleDataTransfer(single_data_transfer) => {
                 write!(f, "{:#?}", single_data_transfer)
             }
-            Self::ProgramStatusRegisterTransfer(program_status_register_transfer) => {
+            Operation::ProgramStatusRegisterTransfer(program_status_register_transfer) => {
                 write!(f, "{:#?}", program_status_register_transfer)
             }
-            Self::BranchAndExchange(branch_exchange) => write!(f, "{:#?}", branch_exchange),
-            Self::Unimplemented => write!(f, "Unimplemented"),
+            Operation::BranchAndExchange(branch_exchange) => write!(f, "{:#?}", branch_exchange),
+            Operation::Unimplemented => write!(f, "Unimplemented"),
         }
     }
 }

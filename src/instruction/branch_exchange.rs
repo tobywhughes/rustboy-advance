@@ -1,28 +1,19 @@
 use std::fmt;
 
-use crate::{
-    address::Offset, bitwise::bit, condition::ConditionCode, cpu::cpu::CPU, opcode::Opcode,
-};
+use crate::{bitwise::bit, cpu::cpu::CPU, opcode::Opcode};
 
 pub struct BranchAndExchange {
-    condition: ConditionCode,
     source_register: usize,
 }
 
 impl BranchAndExchange {
     pub fn from_opcode(opcode: Opcode) -> Self {
         Self {
-            condition: ConditionCode::from_opcode(opcode),
             source_register: opcode.0 as usize & 0xF,
         }
     }
 
     pub fn execute(&self, cpu: &mut CPU) {
-        if !self.condition.evaluate(cpu) {
-            cpu.registers.increment_program_counter();
-            return;
-        }
-
         let value = cpu.registers.get_register_by_index(self.source_register);
 
         if bit(value, 0) {
@@ -42,7 +33,6 @@ impl BranchAndExchange {
 impl fmt::Debug for BranchAndExchange {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Branch And Exchange")
-            .field("Condition", &self.condition)
             .field("Source Register", &self.source_register)
             .finish()
     }

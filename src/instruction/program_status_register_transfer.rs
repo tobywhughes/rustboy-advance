@@ -1,9 +1,8 @@
 use std::fmt;
 
-use crate::{bitwise::bit, bus::Bus, condition::ConditionCode, cpu::cpu::CPU, opcode::Opcode};
+use crate::{bitwise::bit, cpu::cpu::CPU, opcode::Opcode};
 
 pub struct ProgramStatusRegisterTransfer {
-    condition: ConditionCode,
     is_move_to_status: bool,
     is_immediate_msr: bool,
     is_spsr_transfer: bool,
@@ -17,7 +16,6 @@ pub struct ProgramStatusRegisterTransfer {
 impl ProgramStatusRegisterTransfer {
     pub fn from_opcode(opcode: Opcode) -> Self {
         Self {
-            condition: ConditionCode::from_opcode(opcode),
             is_move_to_status: bit(opcode, 21),
             is_immediate_msr: bit(opcode, 25),
             is_spsr_transfer: bit(opcode, 22),
@@ -31,11 +29,6 @@ impl ProgramStatusRegisterTransfer {
     }
 
     pub fn execute(&self, cpu: &mut CPU) {
-        if !self.condition.evaluate(cpu) {
-            cpu.registers.increment_program_counter();
-            return;
-        }
-
         if self.is_immediate_msr {
             unimplemented!("immediate msr");
         } else if self.is_spsr_transfer {
@@ -63,9 +56,7 @@ impl fmt::Debug for ProgramStatusRegisterTransfer {
         let move_type = if self.is_move_to_status { "MSR" } else { "MRS" };
 
         let mut debug_struct = f.debug_struct(&move_type);
-        let mut debug_struct_fields = debug_struct
-            .field("Condition", &self.condition)
-            .field("SPSR Transfer", &self.is_spsr_transfer);
+        let mut debug_struct_fields = debug_struct.field("SPSR Transfer", &self.is_spsr_transfer);
 
         if self.is_move_to_status {
             debug_struct_fields = debug_struct_fields
