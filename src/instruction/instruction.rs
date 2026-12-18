@@ -10,7 +10,10 @@ use crate::{
         data_processing::DataProcessing,
         program_status_register_transfer::{self, ProgramStatusRegisterTransfer},
         single_data_transfer::SingleDataTransfer,
-        thumb::program_counter_relative_load::{self, ProgramCounterRelativeLoad},
+        thumb::{
+            move_shifted_register::{self, MoveShiftedRegister},
+            program_counter_relative_load::{self, ProgramCounterRelativeLoad},
+        },
     },
     opcode::{Opcode, ThumbCode},
 };
@@ -102,14 +105,28 @@ impl fmt::Debug for Instruction {
 
 pub enum ThumbInstruction {
     ProgramCounterRelativeLoad(ProgramCounterRelativeLoad),
+    MoveShiftedRegister(MoveShiftedRegister),
     Unimplemented,
 }
+
+// 000 0000101000000
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
         let thumbcode_triple: u16 = (thumbcode >> 13) & 0x7;
 
         match thumbcode_triple {
+            0b000 => {
+                let is_addition_subtraction = ((thumbcode >> 11) & 0x3) == 0b11;
+
+                if is_addition_subtraction {
+                    ThumbInstruction::Unimplemented
+                } else {
+                    ThumbInstruction::MoveShiftedRegister(MoveShiftedRegister::from_thumbcode(
+                        thumbcode,
+                    ))
+                }
+            }
             0b010 => {
                 let is_pc_relative = ((thumbcode >> 11) & 0x3) == 0b01;
 
@@ -132,6 +149,9 @@ impl ThumbInstruction {
             Self::ProgramCounterRelativeLoad(program_counter_relative_load) => {
                 program_counter_relative_load.execute(bus, cpu)
             }
+            Self::MoveShiftedRegister(move_shifted_register) => {
+                move_shifted_register.execute(cpu);
+            }
             Self::Unimplemented => is_error = true,
         };
 
@@ -144,6 +164,9 @@ impl fmt::Debug for ThumbInstruction {
         match self {
             Self::ProgramCounterRelativeLoad(program_counter_relative_load) => {
                 write!(f, "{:#?}", program_counter_relative_load)
+            }
+            Self::MoveShiftedRegister(move_shifted_register) => {
+                write!(f, "{:#?}", move_shifted_register)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }

@@ -4,6 +4,11 @@ use crate::bitwise::{bit, clear_bit, set_bit};
 
 const PC: usize = 15;
 
+const NEGATIVE_FLAG: u32 = 31;
+const ZERO_FLAG: u32 = 30;
+const CARRY_FLAG: u32 = 29;
+const OVERFLOW_FLAG: u32 = 28;
+
 #[repr(transparent)]
 #[derive(Clone, Copy)]
 pub struct CurrentProgramStatusRegister(pub u32);
@@ -19,6 +24,54 @@ impl CurrentProgramStatusRegister {
 
     pub fn is_thumb_mode(&self) -> bool {
         bit(self.0, 5)
+    }
+
+    pub fn write_negative_flag(&mut self, set_flag: bool) {
+        if set_flag {
+            set_bit(&mut self.0, NEGATIVE_FLAG);
+        } else {
+            clear_bit(&mut self.0, NEGATIVE_FLAG);
+        }
+    }
+
+    pub fn write_zero_flag(&mut self, set_flag: bool) {
+        if set_flag {
+            set_bit(&mut self.0, ZERO_FLAG);
+        } else {
+            clear_bit(&mut self.0, ZERO_FLAG);
+        }
+    }
+
+    pub fn write_carry_flag(&mut self, set_flag: bool) {
+        if set_flag {
+            set_bit(&mut self.0, CARRY_FLAG);
+        } else {
+            clear_bit(&mut self.0, CARRY_FLAG);
+        }
+    }
+
+    pub fn write_overflow_flag(&mut self, set_flag: bool) {
+        if set_flag {
+            set_bit(&mut self.0, OVERFLOW_FLAG);
+        } else {
+            clear_bit(&mut self.0, OVERFLOW_FLAG);
+        }
+    }
+
+    pub fn is_negative(&self) -> bool {
+        bit(self.0, NEGATIVE_FLAG)
+    }
+
+    pub fn is_zero(&self) -> bool {
+        bit(self.0, ZERO_FLAG)
+    }
+
+    pub fn is_carry(&self) -> bool {
+        bit(self.0, CARRY_FLAG)
+    }
+
+    pub fn is_overflow(&self) -> bool {
+        bit(self.0, OVERFLOW_FLAG)
     }
 }
 

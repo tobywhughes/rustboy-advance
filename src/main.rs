@@ -13,6 +13,7 @@ mod instruction;
 mod interrupt;
 mod opcode;
 mod system;
+mod utils;
 
 #[derive(Deserialize)]
 struct Config {
