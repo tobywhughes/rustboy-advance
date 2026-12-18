@@ -18,8 +18,9 @@ impl BranchAndExchange {
     }
 
     pub fn execute(&self, cpu: &mut CPU) {
-        if !self.condition.always() {
-            todo!("Branch condition codes handling not yet implemented")
+        if !self.condition.evaluate(cpu) {
+            cpu.registers.increment_program_counter();
+            return;
         }
 
         let value = cpu.registers.get_register_by_index(self.source_register);

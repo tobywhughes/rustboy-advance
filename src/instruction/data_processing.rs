@@ -61,8 +61,9 @@ impl DataProcessing {
     }
 
     pub fn execute(&self, cpu: &mut CPU) {
-        if !self.condition.always() {
-            todo!("condition codes handling not yet implemented")
+        if !self.condition.evaluate(cpu) {
+            cpu.registers.increment_program_counter();
+            return;
         }
 
         if self.set_condition_codes {

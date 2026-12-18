@@ -36,8 +36,9 @@ impl SingleDataTransfer {
     }
 
     pub fn execute(&self, bus: &mut Bus, cpu: &mut CPU) {
-        if !self.condition.always() {
-            todo!("condition codes handling not yet implemented")
+        if !self.condition.evaluate(cpu) {
+            cpu.registers.increment_program_counter();
+            return;
         }
 
         if self.is_offset_register {

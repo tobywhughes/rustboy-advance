@@ -21,8 +21,9 @@ impl Branch {
     }
 
     pub fn execute(&self, cpu: &mut CPU) {
-        if !self.condition.always() {
-            todo!("Branch condition codes handling not yet implemented")
+        if !self.condition.evaluate(cpu) {
+            cpu.registers.increment_program_counter();
+            return;
         }
 
         let new_program_coutner = cpu
