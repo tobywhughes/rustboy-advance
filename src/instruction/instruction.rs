@@ -11,6 +11,7 @@ use crate::{
         program_status_register_transfer::{self, ProgramStatusRegisterTransfer},
         single_data_transfer::SingleDataTransfer,
         thumb::{
+            conditional_branch::{self, ConditionalBranch},
             move_shifted_register::{self, MoveShiftedRegister},
             program_counter_relative_load::{self, ProgramCounterRelativeLoad},
         },
@@ -38,16 +39,16 @@ impl Instruction {
             0b000 => {
                 let processing_opcode = (opcode >> 21) & 0xF;
                 let is_special_encoding =
-                    !bit(opcode.into(), 20) && (0b1000..=0b1011).contains(&processing_opcode);
+                    !bit(opcode, 20) && (0b1000..=0b1011).contains(&processing_opcode);
 
                 if (is_special_encoding) {
-                    let is_psr = !bit(opcode.into(), 4);
+                    let is_psr = !bit(opcode, 4);
                     if is_psr {
                         Instruction::ProgramStatusRegisterTransfer(
                             ProgramStatusRegisterTransfer::from_opcode(opcode),
                         )
                     } else {
-                        let is_bx = !bit(opcode.into(), 7);
+                        let is_bx = !bit(opcode, 7);
                         if is_bx {
                             Instruction::BranchAndExchange(BranchAndExchange::from_opcode(opcode))
                         } else {
@@ -106,10 +107,9 @@ impl fmt::Debug for Instruction {
 pub enum ThumbInstruction {
     ProgramCounterRelativeLoad(ProgramCounterRelativeLoad),
     MoveShiftedRegister(MoveShiftedRegister),
+    ConditionalBranch(ConditionalBranch),
     Unimplemented,
 }
-
-// 000 0000101000000
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
@@ -138,6 +138,23 @@ impl ThumbInstruction {
                     ThumbInstruction::Unimplemented
                 }
             }
+            0b110 => {
+                let is_conditional_branch = bit(thumbcode, 12);
+
+                if is_conditional_branch {
+                    let is_software_interrupt = ((thumbcode >> 8) & 0xF) == 0xF;
+
+                    if is_software_interrupt {
+                        ThumbInstruction::Unimplemented
+                    } else {
+                        ThumbInstruction::ConditionalBranch(ConditionalBranch::from_thumbcode(
+                            thumbcode,
+                        ))
+                    }
+                } else {
+                    ThumbInstruction::Unimplemented
+                }
+            }
             _ => ThumbInstruction::Unimplemented,
         }
     }
@@ -151,6 +168,9 @@ impl ThumbInstruction {
             }
             Self::MoveShiftedRegister(move_shifted_register) => {
                 move_shifted_register.execute(cpu);
+            }
+            Self::ConditionalBranch(conditional_branch) => {
+                conditional_branch.execute(cpu);
             }
             Self::Unimplemented => is_error = true,
         };
@@ -167,6 +187,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::MoveShiftedRegister(move_shifted_register) => {
                 write!(f, "{:#?}", move_shifted_register)
+            }
+            Self::ConditionalBranch(conditional_branch) => {
+                write!(f, "{:#?}", conditional_branch)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }

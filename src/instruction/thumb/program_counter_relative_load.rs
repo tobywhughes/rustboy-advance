@@ -1,10 +1,6 @@
 use std::fmt;
 
-use crate::{
-    bus::Bus,
-    cpu::cpu::CPU,
-    opcode::{Opcode, ThumbCode},
-};
+use crate::{bus::Bus, cpu::cpu::CPU, opcode::ThumbCode};
 
 pub struct ProgramCounterRelativeLoad {
     destination_register: usize,

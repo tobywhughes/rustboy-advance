@@ -18,11 +18,11 @@ impl ProgramStatusRegisterTransfer {
     pub fn from_opcode(opcode: Opcode) -> Self {
         Self {
             condition: ConditionCode::from_opcode(opcode),
-            is_move_to_status: bit(opcode.into(), 21),
-            is_immediate_msr: bit(opcode.into(), 25),
-            is_spsr_transfer: bit(opcode.into(), 22),
-            is_flags_preserve: !bit(opcode.into(), 19),
-            is_control_preserve: !bit(opcode.into(), 16),
+            is_move_to_status: bit(opcode, 21),
+            is_immediate_msr: bit(opcode, 25),
+            is_spsr_transfer: bit(opcode, 22),
+            is_flags_preserve: !bit(opcode, 19),
+            is_control_preserve: !bit(opcode, 16),
             source_register: (opcode.0 & 0xF) as usize,
             destination_register: ((opcode.0 >> 12) & 0xF) as usize,
             immediate_value: (opcode.0 & 0xFF) as u8,

@@ -15,6 +15,12 @@ impl From<Opcode> for u32 {
     }
 }
 
+impl From<Opcode> for u64 {
+    fn from(opcode: Opcode) -> u64 {
+        opcode.0 as u64
+    }
+}
+
 impl Shr<u32> for Opcode {
     type Output = u32;
 
@@ -56,6 +62,12 @@ pub struct ThumbCode(pub u16);
 impl From<ThumbCode> for u16 {
     fn from(thumbcode: ThumbCode) -> u16 {
         thumbcode.0
+    }
+}
+
+impl From<ThumbCode> for u64 {
+    fn from(thumbcode: ThumbCode) -> u64 {
+        thumbcode.0 as u64
     }
 }
 
