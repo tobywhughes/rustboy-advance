@@ -12,6 +12,7 @@ use crate::{
         program_status_register_transfer::{self, ProgramStatusRegisterTransfer},
         single_data_transfer::SingleDataTransfer,
         thumb::{
+            branch_link::{self, BranchLink},
             conditional_branch::{self, ConditionalBranch},
             immediate_operation::{self, ImmediateOperation},
             move_shifted_register::{self, MoveShiftedRegister},
@@ -129,8 +130,11 @@ pub enum ThumbInstruction {
     MoveShiftedRegister(MoveShiftedRegister),
     ConditionalBranch(ConditionalBranch),
     ImmediateOperation(ImmediateOperation),
+    BranchLink(BranchLink),
     Unimplemented,
 }
+
+// 0b111 1 000000000000
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
@@ -179,6 +183,15 @@ impl ThumbInstruction {
                     ThumbInstruction::Unimplemented
                 }
             }
+            0b111 => {
+                let is_branch_link = bit(thumbcode, 12);
+
+                if is_branch_link {
+                    ThumbInstruction::BranchLink(BranchLink::from_thumbcode(thumbcode))
+                } else {
+                    ThumbInstruction::Unimplemented
+                }
+            }
             _ => ThumbInstruction::Unimplemented,
         }
     }
@@ -198,6 +211,9 @@ impl ThumbInstruction {
             }
             Self::ImmediateOperation(immediate_operation) => {
                 immediate_operation.execute(cpu);
+            }
+            Self::BranchLink(branch_link) => {
+                branch_link.execute(cpu);
             }
             Self::Unimplemented => is_error = true,
         };
@@ -220,6 +236,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::ImmediateOperation(immediate_operation) => {
                 write!(f, "{:#?}", immediate_operation)
+            }
+            Self::BranchLink(branch_link) => {
+                write!(f, "{:#?}", branch_link)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }

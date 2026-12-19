@@ -1,3 +1,4 @@
+pub mod branch_link;
 pub mod conditional_branch;
 pub mod immediate_operation;
 pub mod move_shifted_register;
