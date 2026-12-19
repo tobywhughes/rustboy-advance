@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::{bus::Bus, condition::ConditionCode, cpu::cpu::CPU, opcode::ThumbCode};
+use crate::{condition::ConditionCode, cpu::cpu::CPU, opcode::ThumbCode};
 
 pub struct ConditionalBranch {
     condition: ConditionCode,

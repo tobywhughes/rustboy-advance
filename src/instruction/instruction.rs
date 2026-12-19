@@ -13,6 +13,7 @@ use crate::{
         single_data_transfer::SingleDataTransfer,
         thumb::{
             conditional_branch::{self, ConditionalBranch},
+            immediate_operation::{self, ImmediateOperation},
             move_shifted_register::{self, MoveShiftedRegister},
             program_counter_relative_load::{self, ProgramCounterRelativeLoad},
         },
@@ -127,6 +128,7 @@ pub enum ThumbInstruction {
     ProgramCounterRelativeLoad(ProgramCounterRelativeLoad),
     MoveShiftedRegister(MoveShiftedRegister),
     ConditionalBranch(ConditionalBranch),
+    ImmediateOperation(ImmediateOperation),
     Unimplemented,
 }
 
@@ -145,6 +147,9 @@ impl ThumbInstruction {
                         thumbcode,
                     ))
                 }
+            }
+            0b001 => {
+                ThumbInstruction::ImmediateOperation(ImmediateOperation::from_thumbcode(thumbcode))
             }
             0b010 => {
                 let is_pc_relative = ((thumbcode >> 11) & 0x3) == 0b01;
@@ -191,6 +196,9 @@ impl ThumbInstruction {
             Self::ConditionalBranch(conditional_branch) => {
                 conditional_branch.execute(cpu);
             }
+            Self::ImmediateOperation(immediate_operation) => {
+                immediate_operation.execute(cpu);
+            }
             Self::Unimplemented => is_error = true,
         };
 
@@ -209,6 +217,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::ConditionalBranch(conditional_branch) => {
                 write!(f, "{:#?}", conditional_branch)
+            }
+            Self::ImmediateOperation(immediate_operation) => {
+                write!(f, "{:#?}", immediate_operation)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }

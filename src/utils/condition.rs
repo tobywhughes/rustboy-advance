@@ -33,3 +33,56 @@ pub fn determine_carry_flag_from_preshift_bit(
 
     set_flag
 }
+
+pub fn determine_carry_flag_from_compare(
+    minuend: u32,
+    subtrahend: u32,
+    cpu: &mut CPU,
+) -> (u32, bool) {
+    // Inverted borrow, so set_flag should be flipped
+    let (value, set_flag) = minuend.overflowing_sub(subtrahend);
+
+    cpu.registers
+        .current_program_status_register
+        .write_carry_flag(!set_flag);
+
+    (value, !set_flag)
+}
+
+pub fn determine_overflow_flag_from_compare(
+    minuend: i32,
+    subtrahend: i32,
+    cpu: &mut CPU,
+) -> (i32, bool) {
+    let (value, set_flag) = minuend.overflowing_sub(subtrahend);
+
+    cpu.registers
+        .current_program_status_register
+        .write_overflow_flag(set_flag);
+
+    (value, set_flag)
+}
+
+pub fn determine_carry_flag_from_addition(augend: u32, addend: u32, cpu: &mut CPU) -> (u32, bool) {
+    let (value, set_flag) = augend.overflowing_add(addend);
+
+    cpu.registers
+        .current_program_status_register
+        .write_carry_flag(set_flag);
+
+    (value, set_flag)
+}
+
+pub fn determine_overflow_flag_from_addition(
+    augend: i32,
+    addend: i32,
+    cpu: &mut CPU,
+) -> (i32, bool) {
+    let (value, set_flag) = augend.overflowing_add(addend);
+
+    cpu.registers
+        .current_program_status_register
+        .write_overflow_flag(set_flag);
+
+    (value, set_flag)
+}
