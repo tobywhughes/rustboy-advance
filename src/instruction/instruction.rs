@@ -15,6 +15,7 @@ use crate::{
             addition_subtraction::{self, AdditionSubtraction},
             branch_link::{self, BranchLink},
             conditional_branch::{self, ConditionalBranch},
+            hi_register_operation::{self, HiRegisterOperation},
             immediate_operation::{self, ImmediateOperation},
             move_shifted_register::{self, MoveShiftedRegister},
             program_counter_relative_load::{self, ProgramCounterRelativeLoad},
@@ -133,10 +134,11 @@ pub enum ThumbInstruction {
     ImmediateOperation(ImmediateOperation),
     BranchLink(BranchLink),
     AdditionSubtraction(AdditionSubtraction),
+    HiRegisterOperation(HiRegisterOperation),
     Unimplemented,
 }
 
-// 0b000 1100010001001
+//  0b010 00 01110010001
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
@@ -160,14 +162,22 @@ impl ThumbInstruction {
                 ThumbInstruction::ImmediateOperation(ImmediateOperation::from_thumbcode(thumbcode))
             }
             0b010 => {
-                let is_pc_relative = ((thumbcode >> 11) & 0x3) == 0b01;
+                let thumbcode_double = (thumbcode >> 11) & 0x3;
 
-                if is_pc_relative {
-                    ThumbInstruction::ProgramCounterRelativeLoad(
+                match thumbcode_double {
+                    0b00 => {
+                        if bit(thumbcode, 10) {
+                            ThumbInstruction::HiRegisterOperation(
+                                HiRegisterOperation::from_thumbcode(thumbcode),
+                            )
+                        } else {
+                            ThumbInstruction::Unimplemented
+                        }
+                    }
+                    0b01 => ThumbInstruction::ProgramCounterRelativeLoad(
                         ProgramCounterRelativeLoad::from_thumbcode(thumbcode),
-                    )
-                } else {
-                    ThumbInstruction::Unimplemented
+                    ),
+                    _ => ThumbInstruction::Unimplemented,
                 }
             }
             0b110 => {
@@ -222,6 +232,9 @@ impl ThumbInstruction {
             Self::AdditionSubtraction(addition_subtraction) => {
                 addition_subtraction.execute(cpu);
             }
+            Self::HiRegisterOperation(hi_register_operation) => {
+                hi_register_operation.execute(cpu);
+            }
             Self::Unimplemented => is_error = true,
         };
 
@@ -249,6 +262,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::AdditionSubtraction(addition_subtraction) => {
                 write!(f, "{:#?}", addition_subtraction)
+            }
+            Self::HiRegisterOperation(hi_register_operation) => {
+                write!(f, "{:#?}", hi_register_operation)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }

@@ -5,11 +5,7 @@ use crate::{
     opcode::ThumbCode,
     utils::{
         arithmetic::{add_set_flags, subtract_set_flags},
-        condition::{
-            determine_carry_flag_from_addition, determine_carry_flag_from_compare,
-            determine_negative_flag, determine_overflow_flag_from_addition,
-            determine_overflow_flag_from_compare, determine_zero_flag,
-        },
+        condition::{determine_negative_flag, determine_zero_flag},
     },
 };
 
