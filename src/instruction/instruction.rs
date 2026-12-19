@@ -12,6 +12,7 @@ use crate::{
         program_status_register_transfer::{self, ProgramStatusRegisterTransfer},
         single_data_transfer::SingleDataTransfer,
         thumb::{
+            addition_subtraction::{self, AdditionSubtraction},
             branch_link::{self, BranchLink},
             conditional_branch::{self, ConditionalBranch},
             immediate_operation::{self, ImmediateOperation},
@@ -131,10 +132,11 @@ pub enum ThumbInstruction {
     ConditionalBranch(ConditionalBranch),
     ImmediateOperation(ImmediateOperation),
     BranchLink(BranchLink),
+    AdditionSubtraction(AdditionSubtraction),
     Unimplemented,
 }
 
-// 0b111 1 000000000000
+// 0b000 1100010001001
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
@@ -145,7 +147,9 @@ impl ThumbInstruction {
                 let is_addition_subtraction = ((thumbcode >> 11) & 0x3) == 0b11;
 
                 if is_addition_subtraction {
-                    ThumbInstruction::Unimplemented
+                    ThumbInstruction::AdditionSubtraction(AdditionSubtraction::from_thumbcode(
+                        thumbcode,
+                    ))
                 } else {
                     ThumbInstruction::MoveShiftedRegister(MoveShiftedRegister::from_thumbcode(
                         thumbcode,
@@ -215,6 +219,9 @@ impl ThumbInstruction {
             Self::BranchLink(branch_link) => {
                 branch_link.execute(cpu);
             }
+            Self::AdditionSubtraction(addition_subtraction) => {
+                addition_subtraction.execute(cpu);
+            }
             Self::Unimplemented => is_error = true,
         };
 
@@ -239,6 +246,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::BranchLink(branch_link) => {
                 write!(f, "{:#?}", branch_link)
+            }
+            Self::AdditionSubtraction(addition_subtraction) => {
+                write!(f, "{:#?}", addition_subtraction)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }

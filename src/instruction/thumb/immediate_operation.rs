@@ -3,10 +3,13 @@ use std::fmt;
 use crate::{
     cpu::cpu::CPU,
     opcode::ThumbCode,
-    utils::condition::{
-        determine_carry_flag_from_addition, determine_carry_flag_from_compare,
-        determine_negative_flag, determine_overflow_flag_from_addition,
-        determine_overflow_flag_from_compare, determine_zero_flag,
+    utils::{
+        arithmetic::{add_set_flags, subtract_set_flags},
+        condition::{
+            determine_carry_flag_from_addition, determine_carry_flag_from_compare,
+            determine_negative_flag, determine_overflow_flag_from_addition,
+            determine_overflow_flag_from_compare, determine_zero_flag,
+        },
     },
 };
 
@@ -70,16 +73,7 @@ impl ImmediateOperation {
             Operation::Compare | Operation::Subtract => {
                 let source_value = cpu.registers.get_register_by_index(self.operand_register);
 
-                let (result, _) =
-                    determine_carry_flag_from_compare(source_value, self.immediate_value, cpu);
-
-                determine_zero_flag(result, cpu);
-                determine_negative_flag(result, cpu);
-                determine_overflow_flag_from_compare(
-                    source_value as i32,
-                    self.immediate_value as i32,
-                    cpu,
-                );
+                let result = subtract_set_flags(source_value, self.immediate_value, cpu);
 
                 if self.operation == Operation::Subtract {
                     cpu.registers
@@ -89,16 +83,7 @@ impl ImmediateOperation {
             Operation::Add => {
                 let source_value = cpu.registers.get_register_by_index(self.operand_register);
 
-                let (result, _) =
-                    determine_carry_flag_from_addition(source_value, self.immediate_value, cpu);
-
-                determine_zero_flag(result, cpu);
-                determine_negative_flag(result, cpu);
-                determine_overflow_flag_from_addition(
-                    source_value as i32,
-                    self.immediate_value as i32,
-                    cpu,
-                );
+                let result = add_set_flags(source_value, self.immediate_value, cpu);
 
                 cpu.registers
                     .set_register_by_index(self.operand_register, result);
