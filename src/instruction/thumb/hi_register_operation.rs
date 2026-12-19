@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::{bitwise::bit, cpu::cpu::CPU, instruction::thumb, opcode::ThumbCode};
+use crate::{bitwise::bit, cpu::cpu::CPU, opcode::ThumbCode};
 
 #[derive(PartialEq)]
 enum Operation {

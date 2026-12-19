@@ -1,4 +1,5 @@
 pub mod addition_subtraction;
+pub mod alu_operation;
 pub mod branch_link;
 pub mod conditional_branch;
 pub mod hi_register_operation;

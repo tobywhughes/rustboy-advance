@@ -13,6 +13,7 @@ use crate::{
         single_data_transfer::SingleDataTransfer,
         thumb::{
             addition_subtraction::{self, AdditionSubtraction},
+            alu_operation::{self, ALUOperation},
             branch_link::{self, BranchLink},
             conditional_branch::{self, ConditionalBranch},
             hi_register_operation::{self, HiRegisterOperation},
@@ -135,6 +136,7 @@ pub enum ThumbInstruction {
     BranchLink(BranchLink),
     AdditionSubtraction(AdditionSubtraction),
     HiRegisterOperation(HiRegisterOperation),
+    ALUOperation(ALUOperation),
     Unimplemented,
 }
 
@@ -171,7 +173,7 @@ impl ThumbInstruction {
                                 HiRegisterOperation::from_thumbcode(thumbcode),
                             )
                         } else {
-                            ThumbInstruction::Unimplemented
+                            ThumbInstruction::ALUOperation(ALUOperation::from_thumbcode(thumbcode))
                         }
                     }
                     0b01 => ThumbInstruction::ProgramCounterRelativeLoad(
@@ -235,6 +237,9 @@ impl ThumbInstruction {
             Self::HiRegisterOperation(hi_register_operation) => {
                 hi_register_operation.execute(cpu);
             }
+            Self::ALUOperation(alu_operation) => {
+                alu_operation.execute(cpu);
+            }
             Self::Unimplemented => is_error = true,
         };
 
@@ -265,6 +270,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::HiRegisterOperation(hi_register_operation) => {
                 write!(f, "{:#?}", hi_register_operation)
+            }
+            Self::ALUOperation(alu_operation) => {
+                write!(f, "{:#?}", alu_operation)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }
