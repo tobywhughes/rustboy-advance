@@ -10,6 +10,12 @@ pub struct System {
     bus: Bus,
 }
 
+#[derive(Debug)]
+enum FetchedOpcode {
+    Arm(Opcode),
+    Thumb(ThumbCode),
+}
+
 impl System {
     pub fn boot(cartridge_file_path: String) -> Self {
         Self {
@@ -34,39 +40,36 @@ impl System {
 
     pub fn run(&mut self) {
         loop {
+            let fetched_opcode: FetchedOpcode;
             let is_error: bool;
 
-            if self
+            let is_thumb_mode = self
                 .cpu
                 .registers
                 .current_program_status_register
-                .is_thumb_mode()
-            {
-                let thumbcode = self.fetch_thumbcode();
+                .is_thumb_mode();
 
-                // Temp Debug
-                // println!("PC: 0x{:08X}", self.cpu.registers.program_counter());
-                // println!("{:#?}", thumbcode);
+            // Temp Debug
+            // println!("PC: 0x{:08X}", self.cpu.registers.program_counter());
+            // println!("{:#?}", thumbcode);
 
-                let thumb_instruction = ThumbInstruction::from_thumbcode(thumbcode);
-
-                is_error = thumb_instruction.execute(&mut self.bus, &mut self.cpu);
+            fetched_opcode = if is_thumb_mode {
+                FetchedOpcode::Thumb(self.fetch_thumbcode())
             } else {
-                // FETCH!
-                let opcode = self.fetch_opcode();
+                FetchedOpcode::Arm(self.fetch_opcode())
+            };
 
-                // SOME TEMP DEBUG
-                // println!("PC: 0x{:08X}", self.cpu.registers.program_counter());
-                // println!("{:#?}", opcode);
-
-                // DECODE!
-                let instruction = Instruction::from_opcode(opcode);
-
-                is_error = instruction.execute(&mut self.bus, &mut self.cpu);
-            }
+            is_error = match fetched_opcode {
+                FetchedOpcode::Thumb(thumbcode) => ThumbInstruction::from_thumbcode(thumbcode)
+                    .execute(&mut self.bus, &mut self.cpu),
+                FetchedOpcode::Arm(opcode) => {
+                    Instruction::from_opcode(opcode).execute(&mut self.bus, &mut self.cpu)
+                }
+            };
 
             if is_error {
-                // println!("{:#?}", opcode);
+                println!("PC: 0x{:08X}", self.cpu.registers.program_counter());
+                println!("{:#?}", fetched_opcode);
                 self.halt();
             }
         }
