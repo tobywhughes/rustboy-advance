@@ -1,7 +1,7 @@
 // Not really handling this yet, just getting the controls defined
 
-pub const INTERRUPT_ENABLE_INTERRUPT_REQUEST: u32 = 0x0400_0200;
-pub const INTERRUPT_MASTER_ENABLE_REGISTER: u32 = 0x0400_0208;
+pub const INTERRUPT_ENABLE_INTERRUPT_REQUEST: usize = 0x0400_0200;
+pub const INTERRUPT_MASTER_ENABLE_REGISTER: usize = 0x0400_0208;
 
 #[derive(Default)]
 pub struct InterruptControl {

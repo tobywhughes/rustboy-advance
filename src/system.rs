@@ -20,14 +20,14 @@ impl System {
 
     fn fetch_opcode(&self) -> Opcode {
         let current_program_counter = self.cpu.registers.program_counter();
-        let opcode_value: u32 = self.bus.read_u32(current_program_counter);
+        let opcode_value: u32 = self.bus.read_u32(current_program_counter as usize);
 
         Opcode(opcode_value)
     }
 
     fn fetch_thumbcode(&self) -> ThumbCode {
         let current_program_counter = self.cpu.registers.program_counter();
-        let thumbcode_value: u16 = self.bus.read_u16(current_program_counter);
+        let thumbcode_value: u16 = self.bus.read_u16(current_program_counter as usize);
 
         ThumbCode(thumbcode_value)
     }
@@ -45,8 +45,8 @@ impl System {
                 let thumbcode = self.fetch_thumbcode();
 
                 // Temp Debug
-                println!("PC: 0x{:08X}", self.cpu.registers.program_counter());
-                println!("{:#?}", thumbcode);
+                // println!("PC: 0x{:08X}", self.cpu.registers.program_counter());
+                // println!("{:#?}", thumbcode);
 
                 let thumb_instruction = ThumbInstruction::from_thumbcode(thumbcode);
 
@@ -56,8 +56,8 @@ impl System {
                 let opcode = self.fetch_opcode();
 
                 // SOME TEMP DEBUG
-                println!("PC: 0x{:08X}", self.cpu.registers.program_counter());
-                println!("{:#?}", opcode);
+                // println!("PC: 0x{:08X}", self.cpu.registers.program_counter());
+                // println!("{:#?}", opcode);
 
                 // DECODE!
                 let instruction = Instruction::from_opcode(opcode);

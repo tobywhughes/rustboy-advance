@@ -23,9 +23,9 @@ impl Cartridge {
         Cartridge { raw_data, header }
     }
 
-    pub fn read_u32(&self, address: u32) -> u32 {
-        let address_low: usize = address as usize;
-        let address_high: usize = address as usize + 4;
+    pub fn read_u32(&self, address: usize) -> u32 {
+        let address_low: usize = address;
+        let address_high: usize = address + 4;
 
         if address_high <= self.raw_data.len() {
             let bytes: [u8; 4] = self.raw_data[address_low..address_high].try_into().unwrap();
@@ -36,9 +36,9 @@ impl Cartridge {
         }
     }
 
-    pub fn read_u16(&self, address: u32) -> u16 {
-        let address_low: usize = address as usize;
-        let address_high: usize = address as usize + 2;
+    pub fn read_u16(&self, address: usize) -> u16 {
+        let address_low: usize = address;
+        let address_high: usize = address + 2;
 
         if address_high <= self.raw_data.len() {
             let bytes: [u8; 2] = self.raw_data[address_low..address_high].try_into().unwrap();

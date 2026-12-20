@@ -14,6 +14,7 @@ mod interrupt;
 mod opcode;
 mod system;
 mod utils;
+mod work_ram;
 
 #[derive(Deserialize)]
 struct Config {

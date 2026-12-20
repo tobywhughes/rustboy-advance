@@ -26,6 +26,14 @@ impl CurrentProgramStatusRegister {
         clear_bit(&mut self.0, 5);
     }
 
+    pub fn write_thumnb_state(&mut self, set_flag: bool) {
+        if set_flag {
+            self.set_thumb_mode()
+        } else {
+            self.clear_thumb_mode();
+        }
+    }
+
     pub fn is_thumb_mode(&self) -> bool {
         bit(self.0, 5)
     }

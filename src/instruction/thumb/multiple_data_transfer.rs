@@ -33,11 +33,11 @@ impl MultipleDataTransfer {
         // Weird GBA behavior
         if rlist_size == 0 {
             if self.is_load {
-                let load_value = bus.read_u32(transfer_address);
+                let load_value = bus.read_u32(transfer_address as usize);
                 cpu.registers.set_program_counter(load_value);
             } else {
                 let store_value = cpu.registers.get_register_by_index(15).wrapping_add(2);
-                bus.write_u32(transfer_address, store_value);
+                bus.write_u32(transfer_address as usize, store_value);
                 cpu.registers.increment_program_counter();
             }
 
@@ -59,14 +59,14 @@ impl MultipleDataTransfer {
                         is_first = false
                     }
 
-                    let load_value = bus.read_u32(transfer_address);
+                    let load_value = bus.read_u32(transfer_address as usize);
 
                     cpu.registers
                         .set_register_by_index(register_index as usize, load_value);
                 } else {
                     let store_value = cpu.registers.get_register_by_index(register_index as usize);
 
-                    bus.write_u32(transfer_address, store_value);
+                    bus.write_u32(transfer_address as usize, store_value);
 
                     if is_first {
                         cpu.registers.set_register_by_index(

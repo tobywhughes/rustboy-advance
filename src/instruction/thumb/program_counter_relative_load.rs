@@ -19,7 +19,7 @@ impl ProgramCounterRelativeLoad {
         let address =
             (cpu.registers.get_register_by_index(15) & !0x3).wrapping_add(self.immediate_value * 4);
 
-        let value = bus.read_u32(address);
+        let value = bus.read_u32(address as usize);
 
         cpu.registers
             .set_register_by_index(self.destination_register, value);
