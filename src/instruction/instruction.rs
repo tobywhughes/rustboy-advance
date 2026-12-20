@@ -22,6 +22,7 @@ use crate::{
             move_shifted_register::{self, MoveShiftedRegister},
             multiple_data_transfer::{self, MultipleDataTransfer},
             program_counter_relative_load::{self, ProgramCounterRelativeLoad},
+            push_pop_registers::{self, PushPopRegisters},
         },
     },
     opcode::{Opcode, ThumbCode},
@@ -141,10 +142,11 @@ pub enum ThumbInstruction {
     ALUOperation(ALUOperation),
     MultipleDataTransfer(MultipleDataTransfer),
     ImmediateOffsetTransfer(ImmediateOffsetTransfer),
+    PushPopRegisters(PushPopRegisters),
     Unimplemented,
 }
 
-// 011 0000000001000
+// 101 1 0 1 0101110000
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
@@ -189,6 +191,23 @@ impl ThumbInstruction {
             0b011 => ThumbInstruction::ImmediateOffsetTransfer(
                 ImmediateOffsetTransfer::from_thumbcode(thumbcode),
             ),
+            0b101 => {
+                let is_load_address = !bit(thumbcode, 12);
+
+                if is_load_address {
+                    ThumbInstruction::Unimplemented
+                } else {
+                    let is_push_pop_registers = bit(thumbcode, 10);
+
+                    if is_push_pop_registers {
+                        ThumbInstruction::PushPopRegisters(PushPopRegisters::from_thumbcode(
+                            thumbcode,
+                        ))
+                    } else {
+                        ThumbInstruction::Unimplemented
+                    }
+                }
+            }
             0b110 => {
                 let is_conditional_branch = bit(thumbcode, 12);
 
@@ -255,6 +274,9 @@ impl ThumbInstruction {
             Self::ImmediateOffsetTransfer(immediate_offset_transfer) => {
                 immediate_offset_transfer.execute(bus, cpu);
             }
+            Self::PushPopRegisters(push_pop_registers) => {
+                push_pop_registers.execute(bus, cpu);
+            }
             Self::Unimplemented => is_error = true,
         };
 
@@ -294,6 +316,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::ImmediateOffsetTransfer(immediate_offset_transfer) => {
                 write!(f, "{:#?}", immediate_offset_transfer)
+            }
+            Self::PushPopRegisters(push_pop_registers) => {
+                write!(f, "{:#?}", push_pop_registers)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }
