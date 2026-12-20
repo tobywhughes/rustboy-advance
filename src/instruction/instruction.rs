@@ -19,6 +19,7 @@ use crate::{
             hi_register_operation::{self, HiRegisterOperation},
             immediate_operation::{self, ImmediateOperation},
             move_shifted_register::{self, MoveShiftedRegister},
+            multiple_data_transfer::{self, MultipleDataTransfer},
             program_counter_relative_load::{self, ProgramCounterRelativeLoad},
         },
     },
@@ -137,10 +138,11 @@ pub enum ThumbInstruction {
     AdditionSubtraction(AdditionSubtraction),
     HiRegisterOperation(HiRegisterOperation),
     ALUOperation(ALUOperation),
+    MultipleDataTransfer(MultipleDataTransfer),
     Unimplemented,
 }
 
-//  0b010 00 01110010001
+// 110 0000000000100
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
@@ -196,7 +198,9 @@ impl ThumbInstruction {
                         ))
                     }
                 } else {
-                    ThumbInstruction::Unimplemented
+                    ThumbInstruction::MultipleDataTransfer(MultipleDataTransfer::from_thumbcode(
+                        thumbcode,
+                    ))
                 }
             }
             0b111 => {
@@ -240,6 +244,9 @@ impl ThumbInstruction {
             Self::ALUOperation(alu_operation) => {
                 alu_operation.execute(cpu);
             }
+            Self::MultipleDataTransfer(multiple_data_transfer) => {
+                multiple_data_transfer.execute(bus, cpu);
+            }
             Self::Unimplemented => is_error = true,
         };
 
@@ -273,6 +280,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::ALUOperation(alu_operation) => {
                 write!(f, "{:#?}", alu_operation)
+            }
+            Self::MultipleDataTransfer(multiple_data_transfer) => {
+                write!(f, "{:#?}", multiple_data_transfer)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }
