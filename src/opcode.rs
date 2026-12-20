@@ -1,7 +1,7 @@
 // ARM7TDMI Instruction Set: https://vision.gel.ulaval.ca/~jflalonde/cours/1001/h17/docs/arm-instructionset.pdf
 
 use core::fmt;
-use std::ops::{Shl, Shr};
+use std::ops::{BitAnd, Shl, Shr};
 
 use crate::{
     condition::ConditionCode,
@@ -37,6 +37,14 @@ impl Shl<u32> for Opcode {
 
     fn shl(self, rhs: u32) -> u32 {
         self.0 << rhs
+    }
+}
+
+impl BitAnd<u32> for Opcode {
+    type Output = u32;
+
+    fn bitand(self, rhs: u32) -> Self::Output {
+        self.0 & rhs
     }
 }
 
@@ -88,6 +96,14 @@ impl Shl<u32> for ThumbCode {
 
     fn shl(self, rhs: u32) -> u16 {
         self.0 << rhs
+    }
+}
+
+impl BitAnd<u32> for ThumbCode {
+    type Output = u32;
+
+    fn bitand(self, rhs: u32) -> Self::Output {
+        self.0 as u32 & rhs
     }
 }
 

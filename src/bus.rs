@@ -27,9 +27,10 @@ impl Bus {
     }
 
     pub fn read_u32(&self, address: usize) -> u32 {
+        let rotation = ((address & 0x3) * 8) as u32; // Misaligned reads are rotated
         let aligned_address = address & !0x3;
 
-        match address {
+        let value = match address {
             ON_BOARD_WORK_RAM_START..ON_BOARD_WORK_RAM_END
             | ON_CHIP_WORK_RAM_START..ON_CHIP_WORK_RAM_END => {
                 self.work_ram.read_u32(aligned_address)
@@ -44,7 +45,9 @@ impl Bus {
                 );
                 unimplemented!("Address not mapped")
             }
-        }
+        };
+
+        value.rotate_right(rotation)
     }
 
     pub fn write_u32(&mut self, address: usize, value: u32) {

@@ -17,6 +17,7 @@ use crate::{
             branch_link::{self, BranchLink},
             conditional_branch::{self, ConditionalBranch},
             hi_register_operation::{self, HiRegisterOperation},
+            immediate_offset_transfer::{self, ImmediateOffsetTransfer},
             immediate_operation::{self, ImmediateOperation},
             move_shifted_register::{self, MoveShiftedRegister},
             multiple_data_transfer::{self, MultipleDataTransfer},
@@ -139,10 +140,11 @@ pub enum ThumbInstruction {
     HiRegisterOperation(HiRegisterOperation),
     ALUOperation(ALUOperation),
     MultipleDataTransfer(MultipleDataTransfer),
+    ImmediateOffsetTransfer(ImmediateOffsetTransfer),
     Unimplemented,
 }
 
-// 110 0000000000100
+// 011 0000000001000
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
@@ -184,6 +186,9 @@ impl ThumbInstruction {
                     _ => ThumbInstruction::Unimplemented,
                 }
             }
+            0b011 => ThumbInstruction::ImmediateOffsetTransfer(
+                ImmediateOffsetTransfer::from_thumbcode(thumbcode),
+            ),
             0b110 => {
                 let is_conditional_branch = bit(thumbcode, 12);
 
@@ -247,6 +252,9 @@ impl ThumbInstruction {
             Self::MultipleDataTransfer(multiple_data_transfer) => {
                 multiple_data_transfer.execute(bus, cpu);
             }
+            Self::ImmediateOffsetTransfer(immediate_offset_transfer) => {
+                immediate_offset_transfer.execute(bus, cpu);
+            }
             Self::Unimplemented => is_error = true,
         };
 
@@ -283,6 +291,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::MultipleDataTransfer(multiple_data_transfer) => {
                 write!(f, "{:#?}", multiple_data_transfer)
+            }
+            Self::ImmediateOffsetTransfer(immediate_offset_transfer) => {
+                write!(f, "{:#?}", immediate_offset_transfer)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }
