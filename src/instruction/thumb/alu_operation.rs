@@ -5,7 +5,11 @@ use crate::{
     opcode::ThumbCode,
     utils::{
         arithmetic::subtract_set_flags,
-        condition::{determine_negative_flag, determine_zero_flag},
+        condition::{
+            determine_carry_flag_from_addition, determine_carry_flag_from_compare,
+            determine_negative_flag, determine_overflow_flag_from_addition,
+            determine_overflow_flag_from_compare, determine_zero_flag,
+        },
     },
 };
 
@@ -105,7 +109,24 @@ impl ALUOperation {
             Operation::Or => destination_value | source_value,
             Operation::BitClear => destination_value & !source_value,
             Operation::MoveNot => !source_value,
-            _ => unimplemented!(),
+            Operation::Compare => {
+                determine_overflow_flag_from_compare(
+                    destination_value as i32,
+                    source_value as i32,
+                    cpu,
+                );
+                determine_carry_flag_from_compare(destination_value, source_value, cpu).0
+            }
+            Operation::CompareNegative => {
+                determine_overflow_flag_from_addition(
+                    destination_value as i32,
+                    source_value as i32,
+                    cpu,
+                );
+
+                determine_carry_flag_from_addition(destination_value, source_value, cpu).0
+            }
+            _ => unimplemented!("{:#?}", self),
         };
 
         determine_zero_flag(result, cpu);
