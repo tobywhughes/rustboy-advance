@@ -54,25 +54,42 @@ impl HiRegisterOperation {
     }
 
     pub fn execute(&self, cpu: &mut CPU) {
+        let source_value = if self.is_hi_source {
+            cpu.registers
+                .get_register_by_index(self.source_register + 8)
+        } else {
+            cpu.registers.get_register_by_index(self.source_register)
+        };
+
+        let destination_register = if self.is_hi_destination {
+            self.destination_register + 8
+        } else {
+            self.destination_register
+        };
+
         match self.operation {
             Operation::BranchExchange => {
-                let branch_address = if self.is_hi_source {
-                    cpu.registers
-                        .get_register_by_index(self.source_register + 8)
-                } else {
-                    cpu.registers.get_register_by_index(self.source_register)
-                };
-
-                let is_thumb_state = bit(branch_address, 0);
+                let is_thumb_state = bit(source_value, 0);
 
                 cpu.registers
                     .current_program_status_register
                     .write_thumnb_state(is_thumb_state);
 
-                cpu.registers.set_program_counter(branch_address);
+                cpu.registers.set_program_counter(source_value);
+                return;
+            }
+            Operation::Move if destination_register == 15 => {
+                cpu.registers.set_program_counter(source_value);
+                return;
+            }
+            Operation::Move => {
+                cpu.registers
+                    .set_register_by_index(destination_register, source_value);
             }
             _ => unimplemented!("{:#?}", self),
         }
+
+        cpu.registers.increment_program_counter();
     }
 }
 
