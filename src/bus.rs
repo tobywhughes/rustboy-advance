@@ -39,11 +39,10 @@ impl Bus {
                 .cartridge
                 .read_u32(aligned_address - GAME_PAK_ROM_START),
             _ => {
-                println!(
+                unimplemented!(
                     "Attempted u32 read at unmapped address [0x{:08X}]",
                     aligned_address
-                );
-                unimplemented!("Address not mapped")
+                )
             }
         };
 
@@ -60,29 +59,29 @@ impl Bus {
                 self.work_ram.write_u32(aligned_address, value)
             }
             _ => {
-                println!(
+                unimplemented!(
                     "Attempted write value 0x{:08X} unmapped address [0x{:08X}]",
-                    value, aligned_address
-                );
-                unimplemented!("Address not mapped")
+                    value,
+                    aligned_address
+                )
             }
         }
     }
 
     pub fn read_u8(&self, address: usize) -> u8 {
         match address {
-            _ => unimplemented!("Address not mapped"),
+            _ => unimplemented!("Attempted u8 read at unmapped address [0x{:08X}]", address),
         }
     }
 
     pub fn write_u8(&mut self, address: usize, value: u8) {
         match address {
             _ => {
-                println!(
+                unimplemented!(
                     "Attempted write value 0x{:02X} unmapped address [0x{:08X}]",
-                    value, address
-                );
-                unimplemented!("Address not mapped")
+                    value,
+                    address
+                )
             }
         }
     }
@@ -95,11 +94,10 @@ impl Bus {
                 .cartridge
                 .read_u16(aligned_address - GAME_PAK_ROM_START),
             _ => {
-                println!(
+                unimplemented!(
                     "Attempted u16 read at unmapped address [0x{:08X}]",
                     aligned_address
-                );
-                unimplemented!("Address not mapped")
+                )
             }
         }
     }

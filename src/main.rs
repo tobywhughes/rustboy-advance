@@ -1,9 +1,11 @@
+use eframe::egui;
 use serde::Deserialize;
 use std::fs;
 
-use crate::system::System;
+use crate::{app::app::RustboyAdvanceApp, system::System};
 
 mod address;
+mod app;
 mod bitwise;
 mod bus;
 mod cartridge;
@@ -42,13 +44,17 @@ fn parse_config() -> Config {
 }
 
 fn main() {
+    let native_options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default().with_inner_size([1100.0, 400.0]),
+        ..Default::default()
+    };
+
     let config = parse_config();
 
-    println!("ROM PATH: {}", config.rom.path);
-
-    let mut system = System::boot(config.rom.path);
-
-    system.run();
-
-    system.halt();
+    eframe::run_native(
+        "Rustboy Advance",
+        native_options,
+        Box::new(|cc| Ok(Box::new(RustboyAdvanceApp::new(cc, config.rom.path)))),
+    )
+    .unwrap();
 }

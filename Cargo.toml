@@ -2,13 +2,14 @@
 name = "rustboy-advance"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.95"
 description = "A Game Boy Advance emulator written in Rust"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
-toml = "1.1.4+spec-1.1.0"
+eframe = "0.38.1"
+serde = { version = "1.0.230", features = ["derive"] }
+toml = "1.2.3+spec-1.1.0"
 bytemuck = { version = "1.25.2", features = ["derive", "min_const_generics"] }
 
 [lints.rust]
