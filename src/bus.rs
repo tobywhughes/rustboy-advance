@@ -1,7 +1,11 @@
 use crate::{
     address,
     cartridge::cartridge::Cartridge,
-    graphics::registers::{DISPLAY_CONTROL_ADDRESS, GraphicsRegisters},
+    graphics::{
+        graphics::Graphics,
+        registers::{DISPLAY_CONTROL_ADDRESS, GraphicsRegisters},
+        vram::{VRAM, VRAM_END, VRAM_START},
+    },
     interrupt::{INTERRUPT_MASTER_ENABLE_REGISTER, InterruptControl},
     work_ram::{
         ON_BOARD_WORK_RAM_END, ON_BOARD_WORK_RAM_START, ON_CHIP_WORK_RAM_END,
@@ -13,7 +17,7 @@ pub struct Bus {
     cartridge: Cartridge,
     interrupt_control: InterruptControl,
     work_ram: WorkRAM,
-    pub graphics_registers: GraphicsRegisters,
+    pub graphics: Graphics,
 }
 
 const GAME_PAK_ROM_START: usize = 0x0800_0000;
@@ -26,7 +30,7 @@ impl Bus {
             cartridge,
             interrupt_control: InterruptControl::default(),
             work_ram: WorkRAM::new(),
-            graphics_registers: GraphicsRegisters::new(),
+            graphics: Graphics::new(),
         }
     }
 
@@ -62,7 +66,10 @@ impl Bus {
             | ON_CHIP_WORK_RAM_START..ON_CHIP_WORK_RAM_END => {
                 self.work_ram.write_u32(aligned_address, value)
             }
-            DISPLAY_CONTROL_ADDRESS => self.graphics_registers.write_display_control(value),
+            DISPLAY_CONTROL_ADDRESS => self
+                .graphics
+                .graphics_registers
+                .write_display_control(value),
             _ => {
                 unimplemented!(
                     "Attempted write value 0x{:08X} unmapped address [0x{:08X}]",
@@ -107,10 +114,11 @@ impl Bus {
         }
     }
 
-    pub fn write_u16(&self, address: usize, value: u16) -> u16 {
+    pub fn write_u16(&mut self, address: usize, value: u16) {
         let address: usize = address & !0x1;
 
         match address {
+            VRAM_START..VRAM_END => self.graphics.vram.write_u16(address, value),
             _ => {
                 unimplemented!(
                     "Attempted u16 value 0x{:04X} at unmapped address [0x{:08X}]",

@@ -11,7 +11,7 @@ pub struct DisplayControl(pub u32);
 
 impl DisplayControl {
     // Will likely convert to enum
-    fn video_mode(&self) -> &str {
+    pub fn video_mode(&self) -> &str {
         match self.0 & 0x7 {
             0b001 => "BG01",
             0b010 => "BG02",
@@ -42,7 +42,7 @@ impl DisplayControl {
         bit(self.0, 7)
     }
 
-    fn is_display_enabled(&self, index: u32) -> bool {
+    pub fn is_display_enabled(&self, index: u32) -> bool {
         bit(self.0, 8 + index)
     }
 }
@@ -79,7 +79,7 @@ impl fmt::Debug for DisplayControl {
 }
 
 pub struct GraphicsRegisters {
-    display_control: DisplayControl,
+    pub display_control: DisplayControl,
 }
 
 impl GraphicsRegisters {

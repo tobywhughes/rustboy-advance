@@ -58,15 +58,10 @@ impl eframe::App for RustboyAdvanceApp {
         egui::CentralPanel::default().show(ui, |ui| {
             ui.columns(2, |columns| {
                 columns[0].centered_and_justified(|lcd_ui| {
-                    // 240 × 160 pixels
-                    let mut temp_framebuffer = [0x00; WIDTH * HEIGHT * 4];
-
-                    for i in 0..TOTAL_PIXELS {
-                        temp_framebuffer[(i * 4) + 3] = 0xFF;
-                    }
-
-                    let temp_image =
-                        ColorImage::from_rgba_unmultiplied([WIDTH, HEIGHT], &temp_framebuffer);
+                    let temp_image = ColorImage::from_rgba_unmultiplied(
+                        [WIDTH, HEIGHT],
+                        &self.system.bus.graphics.get_framebuffer(),
+                    );
 
                     let texture =
                         lcd_ui
@@ -95,7 +90,10 @@ impl eframe::App for RustboyAdvanceApp {
                                 .monospace(format!("Opcode: {:#?}", self.system.current_opcode));
                             debug_ui
                                 .monospace(format!("Registers: {:#?}", self.system.cpu.registers));
-                            debug_ui.monospace(format!("{:#?}", self.system.bus.graphics_registers))
+                            debug_ui.monospace(format!(
+                                "{:#?}",
+                                self.system.bus.graphics.graphics_registers
+                            ))
                         });
                     });
             });
