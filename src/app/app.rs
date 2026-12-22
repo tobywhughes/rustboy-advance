@@ -95,6 +95,7 @@ impl eframe::App for RustboyAdvanceApp {
                                 .monospace(format!("Opcode: {:#?}", self.system.current_opcode));
                             debug_ui
                                 .monospace(format!("Registers: {:#?}", self.system.cpu.registers));
+                            debug_ui.monospace(format!("{:#?}", self.system.bus.graphics_registers))
                         });
                     });
             });

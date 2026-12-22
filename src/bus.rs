@@ -13,7 +13,7 @@ pub struct Bus {
     cartridge: Cartridge,
     interrupt_control: InterruptControl,
     work_ram: WorkRAM,
-    graphics_registers: GraphicsRegisters,
+    pub graphics_registers: GraphicsRegisters,
 }
 
 const GAME_PAK_ROM_START: usize = 0x0800_0000;

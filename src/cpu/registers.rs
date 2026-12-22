@@ -285,24 +285,5 @@ impl fmt::Debug for Registers {
             .field("R14 (LR)", &format_args!("0x{:08X}", self.registers[14]))
             .field("R15 (PC)", &format_args!("0x{:08X}", self.registers[15]))
             .finish()
-
-        // write!(f, "0x{:08X} - 0b{:032b}", self.0, self.0)
     }
 }
-
-// Current Program Status Register (CPSR)
-//   Bit   Expl.
-//   31    N - Sign Flag       (0=Not Signed, 1=Signed)               ;\
-//   30    Z - Zero Flag       (0=Not Zero, 1=Zero)                   ; Condition
-//   29    C - Carry Flag      (0=Borrow/No Carry, 1=Carry/No Borrow) ; Code Flags
-//   28    V - Overflow Flag   (0=No Overflow, 1=Overflow)            ;/
-//   27    Q - Sticky Overflow (1=Sticky Overflow, ARMv5TE and up only)
-//   26-25 Reserved            (For future use) - Do not change manually!
-//   24    J - Jazelle Mode    (1=Jazelle Bytecode instructions) (if supported)
-//   23-10 Reserved            (For future use) - Do not change manually!
-//   9     E - Endian          (... Big endian)                  (ARM11 ?)
-//   8     A - Abort disable   (1=Disable Imprecise Data Aborts) (ARM11 only)
-//   7     I - IRQ disable     (0=Enable, 1=Disable)                     ;\
-//   6     F - FIQ disable     (0=Enable, 1=Disable)                     ; Control
-//   5     T - State Bit       (0=ARM, 1=THUMB) - Do not change manually!; Bits
-//   4-0   M4-M0 - Mode Bits   (See below)                               ;/
