@@ -1,4 +1,5 @@
 use crate::{
+    address,
     cartridge::cartridge::Cartridge,
     graphics::registers::{DISPLAY_CONTROL_ADDRESS, GraphicsRegisters},
     interrupt::{INTERRUPT_MASTER_ENABLE_REGISTER, InterruptControl},
@@ -101,6 +102,20 @@ impl Bus {
                 unimplemented!(
                     "Attempted u16 read at unmapped address [0x{:08X}]",
                     aligned_address
+                )
+            }
+        }
+    }
+
+    pub fn write_u16(&self, address: usize, value: u16) -> u16 {
+        let address: usize = address & !0x1;
+
+        match address {
+            _ => {
+                unimplemented!(
+                    "Attempted u16 value 0x{:04X} at unmapped address [0x{:08X}]",
+                    value,
+                    address
                 )
             }
         }

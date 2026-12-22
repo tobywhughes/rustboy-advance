@@ -16,6 +16,7 @@ use crate::{
             alu_operation::{self, ALUOperation},
             branch_link::{self, BranchLink},
             conditional_branch::{self, ConditionalBranch},
+            halfword_transfer::{self, HalfwordTransfer},
             hi_register_operation::{self, HiRegisterOperation},
             immediate_offset_transfer::{self, ImmediateOffsetTransfer},
             immediate_operation::{self, ImmediateOperation},
@@ -143,10 +144,11 @@ pub enum ThumbInstruction {
     MultipleDataTransfer(MultipleDataTransfer),
     ImmediateOffsetTransfer(ImmediateOffsetTransfer),
     PushPopRegisters(PushPopRegisters),
+    HalfwordTransfer(HalfwordTransfer),
     Unimplemented,
 }
 
-// 101 1 0 1 0101110000
+// 0b100 0000000011010
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
@@ -191,6 +193,15 @@ impl ThumbInstruction {
             0b011 => ThumbInstruction::ImmediateOffsetTransfer(
                 ImmediateOffsetTransfer::from_thumbcode(thumbcode),
             ),
+            0b100 => {
+                let is_sp_relative_load_store = bit(thumbcode, 12);
+
+                if is_sp_relative_load_store {
+                    ThumbInstruction::Unimplemented
+                } else {
+                    ThumbInstruction::HalfwordTransfer(HalfwordTransfer::from_thumbcode(thumbcode))
+                }
+            }
             0b101 => {
                 let is_load_address = !bit(thumbcode, 12);
 
@@ -277,6 +288,9 @@ impl ThumbInstruction {
             Self::PushPopRegisters(push_pop_registers) => {
                 push_pop_registers.execute(bus, cpu);
             }
+            Self::HalfwordTransfer(halfword_transfer) => {
+                halfword_transfer.execute(bus, cpu);
+            }
             Self::Unimplemented => unimplemented!("Unimplemented Opcode"),
         };
 
@@ -319,6 +333,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::PushPopRegisters(push_pop_registers) => {
                 write!(f, "{:#?}", push_pop_registers)
+            }
+            Self::HalfwordTransfer(halfword_transfer) => {
+                write!(f, "{:#?}", halfword_transfer)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }
