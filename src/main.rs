@@ -11,6 +11,7 @@ mod bus;
 mod cartridge;
 mod condition;
 mod cpu;
+mod graphics;
 mod instruction;
 mod interrupt;
 mod opcode;

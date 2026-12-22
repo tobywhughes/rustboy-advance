@@ -277,7 +277,7 @@ impl ThumbInstruction {
             Self::PushPopRegisters(push_pop_registers) => {
                 push_pop_registers.execute(bus, cpu);
             }
-            Self::Unimplemented => is_error = true,
+            Self::Unimplemented => unimplemented!("Unimplemented Opcode"),
         };
 
         is_error

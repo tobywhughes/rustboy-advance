@@ -1,5 +1,6 @@
 use crate::{
     cartridge::cartridge::Cartridge,
+    graphics::registers::{DISPLAY_CONTROL_ADDRESS, GraphicsRegisters},
     interrupt::{INTERRUPT_MASTER_ENABLE_REGISTER, InterruptControl},
     work_ram::{
         ON_BOARD_WORK_RAM_END, ON_BOARD_WORK_RAM_START, ON_CHIP_WORK_RAM_END,
@@ -11,6 +12,7 @@ pub struct Bus {
     cartridge: Cartridge,
     interrupt_control: InterruptControl,
     work_ram: WorkRAM,
+    graphics_registers: GraphicsRegisters,
 }
 
 const GAME_PAK_ROM_START: usize = 0x0800_0000;
@@ -23,6 +25,7 @@ impl Bus {
             cartridge,
             interrupt_control: InterruptControl::default(),
             work_ram: WorkRAM::new(),
+            graphics_registers: GraphicsRegisters::new(),
         }
     }
 
@@ -58,6 +61,7 @@ impl Bus {
             | ON_CHIP_WORK_RAM_START..ON_CHIP_WORK_RAM_END => {
                 self.work_ram.write_u32(aligned_address, value)
             }
+            DISPLAY_CONTROL_ADDRESS => self.graphics_registers.write_display_control(value),
             _ => {
                 unimplemented!(
                     "Attempted write value 0x{:08X} unmapped address [0x{:08X}]",
