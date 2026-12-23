@@ -24,6 +24,7 @@ use crate::{
             multiple_data_transfer::{self, MultipleDataTransfer},
             program_counter_relative_load::{self, ProgramCounterRelativeLoad},
             push_pop_registers::{self, PushPopRegisters},
+            thumb_branch::ThumbBranch,
         },
     },
     opcode::{Opcode, ThumbCode},
@@ -145,10 +146,11 @@ pub enum ThumbInstruction {
     ImmediateOffsetTransfer(ImmediateOffsetTransfer),
     PushPopRegisters(PushPopRegisters),
     HalfwordTransfer(HalfwordTransfer),
+    Branch(ThumbBranch),
     Unimplemented,
 }
 
-// 0b100 0000000011010
+//111 0 011111111110,
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
@@ -244,7 +246,7 @@ impl ThumbInstruction {
                 if is_branch_link {
                     ThumbInstruction::BranchLink(BranchLink::from_thumbcode(thumbcode))
                 } else {
-                    ThumbInstruction::Unimplemented
+                    ThumbInstruction::Branch(ThumbBranch::from_thumbcode(thumbcode))
                 }
             }
             _ => ThumbInstruction::Unimplemented,
@@ -291,6 +293,9 @@ impl ThumbInstruction {
             Self::HalfwordTransfer(halfword_transfer) => {
                 halfword_transfer.execute(bus, cpu);
             }
+            Self::Branch(branch) => {
+                branch.execute(cpu);
+            }
             Self::Unimplemented => unimplemented!("Unimplemented Opcode"),
         };
 
@@ -336,6 +341,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::HalfwordTransfer(halfword_transfer) => {
                 write!(f, "{:#?}", halfword_transfer)
+            }
+            Self::Branch(branch) => {
+                write!(f, "{:#?}", branch)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }
