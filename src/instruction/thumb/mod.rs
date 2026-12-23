@@ -11,5 +11,6 @@ pub mod move_shifted_register;
 pub mod multiple_data_transfer;
 pub mod program_counter_relative_load;
 pub mod push_pop_registers;
+pub mod sign_extended_transfer;
 pub mod stack_pointer_relative_transfer;
 pub mod thumb_branch;
