@@ -1,4 +1,4 @@
-use crate::graphics::{registers::GraphicsRegisters, vram::VRAM};
+use crate::graphics::{palette::Palette, registers::GraphicsRegisters, vram::VRAM};
 
 // Currently duplicated
 const WIDTH: usize = 240;
@@ -8,6 +8,7 @@ const TOTAL_PIXELS: usize = 240 * 160;
 pub struct Graphics {
     pub graphics_registers: GraphicsRegisters,
     pub vram: VRAM,
+    pub palette: Palette,
 }
 
 impl Graphics {
@@ -15,6 +16,7 @@ impl Graphics {
         Self {
             graphics_registers: GraphicsRegisters::new(),
             vram: VRAM::new(),
+            palette: Palette::new(),
         }
     }
 

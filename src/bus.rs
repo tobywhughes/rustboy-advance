@@ -3,6 +3,9 @@ use crate::{
     cartridge::cartridge::Cartridge,
     graphics::{
         graphics::Graphics,
+        palette::{
+            BG_PALETTE_RAM_END, BG_PALETTE_RAM_START, OBJ_PALETTE_RAM_END, OBJ_PALETTE_RAM_START,
+        },
         registers::{DISPLAY_CONTROL_ADDRESS, GraphicsRegisters},
         vram::{VRAM, VRAM_END, VRAM_START},
     },
@@ -71,6 +74,10 @@ impl Bus {
                 .graphics_registers
                 .write_display_control(value),
             VRAM_START..VRAM_END => self.graphics.vram.write_u32(address, value),
+            BG_PALETTE_RAM_START..BG_PALETTE_RAM_END
+            | OBJ_PALETTE_RAM_START..OBJ_PALETTE_RAM_END => {
+                self.graphics.palette.write_u32(address, value)
+            }
             _ => {
                 unimplemented!(
                     "Attempted write u32 value 0x{:08X} unmapped address [0x{:08X}]",
@@ -120,6 +127,10 @@ impl Bus {
 
         match address {
             VRAM_START..VRAM_END => self.graphics.vram.write_u16(address, value),
+            BG_PALETTE_RAM_START..BG_PALETTE_RAM_END
+            | OBJ_PALETTE_RAM_START..OBJ_PALETTE_RAM_END => {
+                self.graphics.palette.write_u16(address, value)
+            }
             _ => {
                 unimplemented!(
                     "Attempted u16 value 0x{:04X} at unmapped address [0x{:08X}]",
