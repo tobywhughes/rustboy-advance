@@ -25,6 +25,7 @@ use crate::{
             multiple_data_transfer::{self, MultipleDataTransfer},
             program_counter_relative_load::{self, ProgramCounterRelativeLoad},
             push_pop_registers::{self, PushPopRegisters},
+            stack_pointer_relative_transfer::{self, StackPointerRelativeTransfer},
             thumb_branch::ThumbBranch,
         },
     },
@@ -149,10 +150,11 @@ pub enum ThumbInstruction {
     HalfwordTransfer(HalfwordTransfer),
     Branch(ThumbBranch),
     AddOffsetToStackPointer(AddOffsetToStackPointer),
+    StackPointerRelativeTransfer(StackPointerRelativeTransfer),
     Unimplemented,
 }
 
-// 101 1 0 0 0010000100
+// 100 1 001100000000
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
@@ -201,7 +203,9 @@ impl ThumbInstruction {
                 let is_sp_relative_load_store = bit(thumbcode, 12);
 
                 if is_sp_relative_load_store {
-                    ThumbInstruction::Unimplemented
+                    ThumbInstruction::StackPointerRelativeTransfer(
+                        StackPointerRelativeTransfer::from_thumbcode(thumbcode),
+                    )
                 } else {
                     ThumbInstruction::HalfwordTransfer(HalfwordTransfer::from_thumbcode(thumbcode))
                 }
@@ -303,6 +307,9 @@ impl ThumbInstruction {
             Self::AddOffsetToStackPointer(add_offset_to_stack_pointer) => {
                 add_offset_to_stack_pointer.execute(cpu);
             }
+            Self::StackPointerRelativeTransfer(stack_pointer_relative_transfer) => {
+                stack_pointer_relative_transfer.execute(bus, cpu);
+            }
             Self::Unimplemented => unimplemented!("Unimplemented Opcode"),
         };
 
@@ -354,6 +361,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::AddOffsetToStackPointer(add_offset_to_stack_pointer) => {
                 write!(f, "{:#?}", add_offset_to_stack_pointer)
+            }
+            Self::StackPointerRelativeTransfer(stack_pointer_relative_transfer) => {
+                write!(f, "{:#?}", stack_pointer_relative_transfer)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }

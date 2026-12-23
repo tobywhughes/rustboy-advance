@@ -1,5 +1,3 @@
-use crate::address;
-
 pub const VRAM_START: usize = 0x0600_0000;
 pub const VRAM_END: usize = 0x0601_8000;
 
