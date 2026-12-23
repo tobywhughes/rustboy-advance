@@ -1,6 +1,6 @@
+pub mod add_offset_to_stack_pointer;
 pub mod addition_subtraction;
 pub mod alu_operation;
-pub mod thumb_branch;
 pub mod branch_link;
 pub mod conditional_branch;
 pub mod halfword_transfer;
@@ -11,3 +11,4 @@ pub mod move_shifted_register;
 pub mod multiple_data_transfer;
 pub mod program_counter_relative_load;
 pub mod push_pop_registers;
+pub mod thumb_branch;

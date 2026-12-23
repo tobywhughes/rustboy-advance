@@ -12,6 +12,7 @@ use crate::{
         program_status_register_transfer::{self, ProgramStatusRegisterTransfer},
         single_data_transfer::SingleDataTransfer,
         thumb::{
+            add_offset_to_stack_pointer::{self, AddOffsetToStackPointer},
             addition_subtraction::{self, AdditionSubtraction},
             alu_operation::{self, ALUOperation},
             branch_link::{self, BranchLink},
@@ -147,10 +148,11 @@ pub enum ThumbInstruction {
     PushPopRegisters(PushPopRegisters),
     HalfwordTransfer(HalfwordTransfer),
     Branch(ThumbBranch),
+    AddOffsetToStackPointer(AddOffsetToStackPointer),
     Unimplemented,
 }
 
-//111 0 011111111110,
+// 101 1 0 0 0010000100
 
 impl ThumbInstruction {
     pub fn from_thumbcode(thumbcode: ThumbCode) -> Self {
@@ -217,7 +219,9 @@ impl ThumbInstruction {
                             thumbcode,
                         ))
                     } else {
-                        ThumbInstruction::Unimplemented
+                        ThumbInstruction::AddOffsetToStackPointer(
+                            AddOffsetToStackPointer::from_thumbcode(thumbcode),
+                        )
                     }
                 }
             }
@@ -296,6 +300,9 @@ impl ThumbInstruction {
             Self::Branch(branch) => {
                 branch.execute(cpu);
             }
+            Self::AddOffsetToStackPointer(add_offset_to_stack_pointer) => {
+                add_offset_to_stack_pointer.execute(cpu);
+            }
             Self::Unimplemented => unimplemented!("Unimplemented Opcode"),
         };
 
@@ -344,6 +351,9 @@ impl fmt::Debug for ThumbInstruction {
             }
             Self::Branch(branch) => {
                 write!(f, "{:#?}", branch)
+            }
+            Self::AddOffsetToStackPointer(add_offset_to_stack_pointer) => {
+                write!(f, "{:#?}", add_offset_to_stack_pointer)
             }
             Self::Unimplemented => write!(f, "Unimplemented"),
         }
