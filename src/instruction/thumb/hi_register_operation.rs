@@ -67,6 +67,8 @@ impl HiRegisterOperation {
             self.destination_register
         };
 
+        let destination_value = cpu.registers.get_register_by_index(destination_register);
+
         match self.operation {
             Operation::BranchExchange => {
                 let is_thumb_state = bit(source_value, 0);
@@ -77,6 +79,17 @@ impl HiRegisterOperation {
 
                 cpu.registers.set_program_counter(source_value);
                 return;
+            }
+            Operation::Add if destination_register == 15 => {
+                cpu.registers
+                    .set_program_counter(destination_value.wrapping_add(source_value));
+                return;
+            }
+            Operation::Add => {
+                cpu.registers.set_register_by_index(
+                    destination_register,
+                    destination_value.wrapping_add(source_value),
+                );
             }
             Operation::Move if destination_register == 15 => {
                 cpu.registers.set_program_counter(source_value);
