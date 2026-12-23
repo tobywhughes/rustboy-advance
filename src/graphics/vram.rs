@@ -21,4 +21,11 @@ impl VRAM {
 
         self.vram[vram_offset] = value;
     }
+
+    pub fn write_u32(&mut self, address: usize, value: u32) {
+        let vram_offset = ((address - VRAM_START) & !0x3) / 2;
+
+        self.vram[vram_offset] = value as u16;
+        self.vram[vram_offset + 1] = (value >> 16) as u16;
+    }
 }

@@ -70,9 +70,10 @@ impl Bus {
                 .graphics
                 .graphics_registers
                 .write_display_control(value),
+            VRAM_START..VRAM_END => self.graphics.vram.write_u32(address, value),
             _ => {
                 unimplemented!(
-                    "Attempted write value 0x{:08X} unmapped address [0x{:08X}]",
+                    "Attempted write u32 value 0x{:08X} unmapped address [0x{:08X}]",
                     value,
                     aligned_address
                 )
@@ -90,7 +91,7 @@ impl Bus {
         match address {
             _ => {
                 unimplemented!(
-                    "Attempted write value 0x{:02X} unmapped address [0x{:08X}]",
+                    "Attempted write u8 value 0x{:02X} unmapped address [0x{:08X}]",
                     value,
                     address
                 )
