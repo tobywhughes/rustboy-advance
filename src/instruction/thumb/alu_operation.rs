@@ -126,6 +126,8 @@ impl ALUOperation {
 
                 determine_carry_flag_from_addition(destination_value, source_value, cpu).0
             }
+            // https://bmchtech.github.io/post/multiply/ -- maybe some day for carry flag lol
+            Operation::Multiply => destination_value.wrapping_mul(source_value),
             _ => unimplemented!("{:#?}", self),
         };
 
