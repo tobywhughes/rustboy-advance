@@ -7,8 +7,8 @@ pub const OBJ_PALETTE_RAM_END: usize = 0x0500_0400;
 pub const OBJ_PALETTE_RAM_SIZE: usize = (OBJ_PALETTE_RAM_END - OBJ_PALETTE_RAM_START) / 2;
 
 pub struct Palette {
-    bg_palette_ram: [u16; BG_PALETTE_RAM_SIZE],
-    obj_palette_ram: [u16; OBJ_PALETTE_RAM_SIZE],
+    pub bg_palette_ram: [u16; BG_PALETTE_RAM_SIZE],
+    pub obj_palette_ram: [u16; OBJ_PALETTE_RAM_SIZE],
 }
 
 impl Palette {

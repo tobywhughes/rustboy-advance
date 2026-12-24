@@ -4,6 +4,47 @@ use crate::bitwise::bit;
 
 pub const DISPLAY_CONTROL_ADDRESS: usize = 0x0400_0000;
 
+#[derive(PartialEq)]
+pub enum VideoMode {
+    Mode0,
+    Mode1,
+    Mode2,
+    Mode3,
+    Mode4,
+    Mode5,
+    Prohibited,
+}
+
+impl VideoMode {
+    pub fn from_display_control(display_control: DisplayControl) -> Self {
+        match display_control.0 & 0x7 {
+            0b000 => Self::Mode0,
+            0b001 => Self::Mode1,
+            0b010 => Self::Mode2,
+            0b011 => Self::Mode3,
+            0b100 => Self::Mode4,
+            0b101 => Self::Mode5,
+            _ => Self::Prohibited,
+        }
+    }
+}
+
+impl fmt::Debug for VideoMode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let video_mode_string = match self {
+            VideoMode::Mode0 => "Mode 0",
+            VideoMode::Mode1 => "Mode 1",
+            VideoMode::Mode2 => "Mode 2",
+            VideoMode::Mode3 => "Mode 3",
+            VideoMode::Mode4 => "Mode 4",
+            VideoMode::Mode5 => "Mode 5",
+            VideoMode::Prohibited => "Prohibited",
+        };
+
+        write!(f, "{}", video_mode_string)
+    }
+}
+
 // Representing as u32, upper 16 bits are unused/unimplemented (gbatek docs as "green swap")
 #[repr(transparent)]
 #[derive(Clone, Copy)]
@@ -11,15 +52,8 @@ pub struct DisplayControl(pub u32);
 
 impl DisplayControl {
     // Will likely convert to enum
-    pub fn video_mode(&self) -> &str {
-        match self.0 & 0x7 {
-            0b001 => "BG01",
-            0b010 => "BG02",
-            0b011 => "BG03",
-            0b100 => "BG04",
-            0b101 => "BG05",
-            _ => "Prohibited",
-        }
+    pub fn video_mode(&self) -> VideoMode {
+        VideoMode::from_display_control(*self)
     }
 
     fn is_cgb(&self) -> bool {
